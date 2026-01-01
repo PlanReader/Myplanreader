@@ -178,20 +178,20 @@ class TradeLibraryLoader:
         # Check for quality seal
         quality_seal = metadata.get("quality_seal", "")
         if "USA Construction Inc" not in quality_seal:
-            logger.warning(f"Chunk missing USA Construction Inc. quality seal")
+            logger.warning("Chunk missing USA Construction Inc. quality seal")
             return False
         
         # Check for heritage marker
         heritage = metadata.get("heritage", "")
         if "1986" not in heritage:
-            logger.warning(f"Chunk missing '1986' heritage marker")
+            logger.warning("Chunk missing '1986' heritage marker")
             return False
         
         # Check for required metadata fields
         required_fields = ["version", "division", "chunk_name"]
-        for field in required_fields:
-            if field not in metadata:
-                logger.warning(f"Chunk missing required field: {field}")
+        for field_name in required_fields:
+            if field_name not in metadata:
+                logger.warning(f"Chunk missing required field: {field_name}")
                 return False
         
         logger.info(f"Chunk validated: {metadata.get('chunk_name')} - Quality seal verified")
