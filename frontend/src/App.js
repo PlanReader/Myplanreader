@@ -267,6 +267,10 @@ function App() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authMode, setAuthMode] = useState('signin'); // 'signin' or 'signup'
   
+  // Legal acceptance state
+  const [legalAccepted, setLegalAccepted] = useState(false);
+  const [showLegalTerms, setShowLegalTerms] = useState(false);
+  
   // Session security state
   const [showSessionWarning, setShowSessionWarning] = useState(false);
   const [sessionTimeRemaining, setSessionTimeRemaining] = useState(SESSION_TIMEOUT - SESSION_WARNING);
@@ -281,6 +285,18 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [activeView, setActiveView] = useState('upload');
   const [showProfileModal, setShowProfileModal] = useState(false);
+
+  // Check legal acceptance on mount
+  useEffect(() => {
+    const accepted = localStorage.getItem('myplanreader_legal_accepted') === 'true';
+    setLegalAccepted(accepted);
+  }, []);
+
+  // Handle legal acceptance
+  const handleLegalAccept = () => {
+    setLegalAccepted(true);
+    setShowLegalTerms(false);
+  };
 
   // Reset activity timer
   const resetActivityTimer = useCallback(() => {
