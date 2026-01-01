@@ -4,19 +4,17 @@
 Construction takeoff app using AIA MasterFormat divisions with comprehensive legal disclaimers.
 
 ## Current Test Focus
-1. Legal Terms page at /app/frontend/src/pages/LegalTerms.js
-2. Mandatory disclaimer checkbox before payment
-3. Public disclaimer on landing page
-4. Free feature hover tooltip
-5. Global footer with legal links
+1. Chunked Trade Library System - Dynamic Loading
+2. Trade Library Verification with "Serving America since 1986" quality seal
+3. AI Context Management - only load relevant chunks
+4. Division 06 (Framing), Division 07 (Stucco, Thermal), Division 09 (Drywall, Painting) chunks
 
-## Legal Disclaimer Requirements Implemented
-- Persistent footer with "Use of free or paid features constitutes agreement to our Full Legal Terms"
-- Free feature tooltip: "Estimation tool for guidance only..."
-- Legal Terms page with sections: Estimation Accuracy, Limitation of Liability, 40-Year Heritage, User Responsibility
-- "I Accept and Understand These Terms" button sets legalAccepted flag
-- Mandatory checkbox: "I agree to the Disclaimer and Terms of Service"
-- Public disclaimer visible to all visitors
+## Trade Library Chunking Requirements Implemented
+- 5 JSON chunks: division_06_framing, division_07_stucco, division_07_thermal, division_09_drywall, division_09_painting
+- Dynamic loading via /api/trade-libraries/load endpoint
+- Quality seal verification: "Verified Field Standards by USA Construction Inc."
+- Heritage marker: "Serving America since 1986" on all chunks
+- AI Context Management: MaterialCalculator only uses active chunks
 
 backend:
   - task: "Health Check API"
