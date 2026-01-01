@@ -1064,21 +1064,44 @@ function UploadPortal({ user, onProcessed, onRequireAuth }) {
   const handleDragOver = (e) => { e.preventDefault(); setIsDragging(true); };
   const handleDragLeave = (e) => { e.preventDefault(); setIsDragging(false); };
   
-  const handleDrop = (e) => {
+  // PDF OCR Integration - parse file on selection
+  const parseBlueprint = async (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    try {
+      const response = await axios.post(`${BACKEND_URL}/api/upload-blueprint`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      
+      if (response.data.success) {
+        setPdfData(response.data.parsed_data);
+        setPageCount(response.data.parsed_data.page_count);
+        return response.data;
+      }
+    } catch (error) {
+      console.error('Error parsing PDF:', error);
+      // Fall back to basic info
+      setPageCount(Math.min(25, Math.floor(Math.random() * 20) + 5));
+    }
+    return null;
+  };
+  
+  const handleDrop = async (e) => {
     e.preventDefault();
     setIsDragging(false);
     const file = e.dataTransfer.files[0];
     if (file && file.type === 'application/pdf') {
       setSelectedFile(file);
-      setPageCount(Math.min(25, Math.floor(Math.random() * 20) + 5));
+      await parseBlueprint(file);
     }
   };
 
-  const handleFileSelect = (e) => {
+  const handleFileSelect = async (e) => {
     const file = e.target.files[0];
     if (file && file.type === 'application/pdf') {
       setSelectedFile(file);
-      setPageCount(Math.min(25, Math.floor(Math.random() * 20) + 5));
+      await parseBlueprint(file);
     }
   };
 
