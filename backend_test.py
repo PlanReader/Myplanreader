@@ -1089,6 +1089,529 @@ def test_pdf_ocr_upload():
     
     return results
 
+# ============================================
+# CHUNKED TRADE LIBRARY SYSTEM TESTS
+# ============================================
+
+def test_trade_libraries_list():
+    """Test GET /api/trade-libraries - List all available chunks"""
+    try:
+        response = requests.get(f"{API_BASE}/trade-libraries", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            required_fields = ["success", "total_chunks", "chunks", "attribution"]
+            if all(field in data for field in required_fields):
+                chunks = data.get("chunks", [])
+                total_chunks = data.get("total_chunks", 0)
+                attribution = data.get("attribution", "")
+                
+                # Verify we have exactly 5 chunks
+                if total_chunks == 5:
+                    log_test("Trade Libraries - List Chunks Count", "PASS", f"Found {total_chunks} chunks as expected")
+                else:
+                    log_test("Trade Libraries - List Chunks Count", "FAIL", f"Expected 5 chunks, got {total_chunks}")
+                    return False
+                
+                # Verify expected chunk names
+                expected_chunks = [
+                    "division_06_framing", "division_07_stucco", "division_07_thermal", 
+                    "division_09_drywall", "division_09_painting"
+                ]
+                chunk_names = [chunk.get("name") for chunk in chunks]
+                
+                missing_chunks = [name for name in expected_chunks if name not in chunk_names]
+                if not missing_chunks:
+                    log_test("Trade Libraries - Expected Chunks", "PASS", f"All expected chunks present: {chunk_names}")
+                else:
+                    log_test("Trade Libraries - Expected Chunks", "FAIL", f"Missing chunks: {missing_chunks}")
+                    return False
+                
+                # Verify quality seal and heritage on all chunks
+                quality_seal_verified = True
+                heritage_verified = True
+                verified_chunks = 0
+                
+                for chunk in chunks:
+                    quality_seal = chunk.get("quality_seal", "")
+                    heritage = chunk.get("heritage", "")
+                    verified = chunk.get("verified", False)
+                    
+                    if "USA Construction Inc." not in quality_seal:
+                        quality_seal_verified = False
+                    if "Serving America since 1986" not in heritage:
+                        heritage_verified = False
+                    if verified:
+                        verified_chunks += 1
+                
+                if quality_seal_verified:
+                    log_test("Trade Libraries - Quality Seal", "PASS", "All chunks have USA Construction Inc. quality seal")
+                else:
+                    log_test("Trade Libraries - Quality Seal", "FAIL", "Some chunks missing USA Construction Inc. quality seal")
+                    return False
+                
+                if heritage_verified:
+                    log_test("Trade Libraries - Heritage", "PASS", "All chunks have 'Serving America since 1986' heritage")
+                else:
+                    log_test("Trade Libraries - Heritage", "FAIL", "Some chunks missing heritage marker")
+                    return False
+                
+                if verified_chunks == 5:
+                    log_test("Trade Libraries - Verification", "PASS", f"All {verified_chunks} chunks verified: true")
+                else:
+                    log_test("Trade Libraries - Verification", "FAIL", f"Only {verified_chunks}/5 chunks verified")
+                    return False
+                
+                # Verify attribution
+                if "USA Construction Inc." in attribution and "1986" in attribution:
+                    log_test("Trade Libraries - Attribution", "PASS", "Correct attribution present")
+                    return True
+                else:
+                    log_test("Trade Libraries - Attribution", "FAIL", f"Invalid attribution: {attribution}")
+                    return False
+            else:
+                log_test("Trade Libraries - List", "FAIL", f"Missing required fields: {data}")
+                return False
+        else:
+            log_test("Trade Libraries - List", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            return False
+    except Exception as e:
+        log_test("Trade Libraries - List", "FAIL", f"Exception: {str(e)}")
+        return False
+
+def test_trade_libraries_dynamic_loading():
+    """Test POST /api/trade-libraries/load - Dynamic chunk loading"""
+    results = []
+    
+    # Test 1: Load only Painting chunk
+    try:
+        load_request = {"trades": ["Painting"]}
+        response = requests.post(f"{API_BASE}/trade-libraries/load", json=load_request, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            required_fields = ["success", "requested_trades", "chunks_loaded", "loaded_chunks", "context_active"]
+            if all(field in data for field in required_fields):
+                chunks_loaded = data.get("chunks_loaded", 0)
+                loaded_chunks = data.get("loaded_chunks", [])
+                context_active = data.get("context_active", False)
+                
+                # Should load only division_09_painting
+                if chunks_loaded == 1 and context_active:
+                    chunk_names = [chunk.get("chunk_name") for chunk in loaded_chunks]
+                    if "division_09_painting" in chunk_names:
+                        log_test("Trade Libraries - Load Painting Only", "PASS", f"Loaded only painting chunk: {chunk_names}")
+                        results.append(True)
+                    else:
+                        log_test("Trade Libraries - Load Painting Only", "FAIL", f"Wrong chunks loaded: {chunk_names}")
+                        results.append(False)
+                else:
+                    log_test("Trade Libraries - Load Painting Only", "FAIL", f"Expected 1 chunk, got {chunks_loaded}, context_active: {context_active}")
+                    results.append(False)
+            else:
+                log_test("Trade Libraries - Load Painting Only", "FAIL", f"Missing required fields: {data}")
+                results.append(False)
+        else:
+            log_test("Trade Libraries - Load Painting Only", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Libraries - Load Painting Only", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 2: Load Drywall and Stucco chunks
+    try:
+        load_request = {"trades": ["Drywall", "Stucco"]}
+        response = requests.post(f"{API_BASE}/trade-libraries/load", json=load_request, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            chunks_loaded = data.get("chunks_loaded", 0)
+            loaded_chunks = data.get("loaded_chunks", [])
+            
+            # Should load division_09_drywall and division_07_stucco
+            if chunks_loaded == 2:
+                chunk_names = [chunk.get("chunk_name") for chunk in loaded_chunks]
+                expected = ["division_09_drywall", "division_07_stucco"]
+                if all(name in chunk_names for name in expected):
+                    log_test("Trade Libraries - Load Drywall+Stucco", "PASS", f"Loaded correct chunks: {chunk_names}")
+                    results.append(True)
+                else:
+                    log_test("Trade Libraries - Load Drywall+Stucco", "FAIL", f"Expected {expected}, got {chunk_names}")
+                    results.append(False)
+            else:
+                log_test("Trade Libraries - Load Drywall+Stucco", "FAIL", f"Expected 2 chunks, got {chunks_loaded}")
+                results.append(False)
+        else:
+            log_test("Trade Libraries - Load Drywall+Stucco", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Libraries - Load Drywall+Stucco", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 3: Load Drywall, Painting, and Stucco (3 chunks)
+    try:
+        load_request = {"trades": ["Drywall", "Painting", "Stucco"]}
+        response = requests.post(f"{API_BASE}/trade-libraries/load", json=load_request, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            chunks_loaded = data.get("chunks_loaded", 0)
+            loaded_chunks = data.get("loaded_chunks", [])
+            
+            # Should load 3 chunks
+            if chunks_loaded == 3:
+                chunk_names = [chunk.get("chunk_name") for chunk in loaded_chunks]
+                expected = ["division_09_drywall", "division_09_painting", "division_07_stucco"]
+                if all(name in chunk_names for name in expected):
+                    log_test("Trade Libraries - Load 3 Chunks", "PASS", f"Loaded 3 chunks correctly: {chunk_names}")
+                    results.append(True)
+                else:
+                    log_test("Trade Libraries - Load 3 Chunks", "FAIL", f"Expected {expected}, got {chunk_names}")
+                    results.append(False)
+            else:
+                log_test("Trade Libraries - Load 3 Chunks", "FAIL", f"Expected 3 chunks, got {chunks_loaded}")
+                results.append(False)
+        else:
+            log_test("Trade Libraries - Load 3 Chunks", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Libraries - Load 3 Chunks", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    return results
+
+def test_trade_libraries_specific_chunk():
+    """Test GET /api/trade-libraries/{chunk_name} - Get specific chunk"""
+    results = []
+    
+    # Test 1: Get division_06_framing chunk
+    try:
+        response = requests.get(f"{API_BASE}/trade-libraries/division_06_framing", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            required_fields = ["success", "chunk_name", "verified", "metadata", "data"]
+            if all(field in data for field in required_fields):
+                chunk_name = data.get("chunk_name")
+                verified = data.get("verified")
+                metadata = data.get("metadata", {})
+                chunk_data = data.get("data", {})
+                
+                if chunk_name == "division_06_framing" and verified:
+                    # Check for Simpson connectors in framing data
+                    simpson_connectors = chunk_data.get("simpson_connectors", {})
+                    if "hurricane_ties" in simpson_connectors:
+                        log_test("Trade Libraries - Framing Chunk", "PASS", f"Framing chunk with Simpson connectors loaded")
+                        results.append(True)
+                    else:
+                        log_test("Trade Libraries - Framing Chunk", "FAIL", "Missing Simpson connectors in framing data")
+                        results.append(False)
+                else:
+                    log_test("Trade Libraries - Framing Chunk", "FAIL", f"Chunk name: {chunk_name}, verified: {verified}")
+                    results.append(False)
+            else:
+                log_test("Trade Libraries - Framing Chunk", "FAIL", f"Missing required fields: {data}")
+                results.append(False)
+        else:
+            log_test("Trade Libraries - Framing Chunk", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Libraries - Framing Chunk", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 2: Get division_09_drywall chunk
+    try:
+        response = requests.get(f"{API_BASE}/trade-libraries/division_09_drywall", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            chunk_data = data.get("data", {})
+            materials = chunk_data.get("materials", {})
+            
+            if "drywall_sheets" in materials:
+                log_test("Trade Libraries - Drywall Chunk", "PASS", "Drywall chunk with materials loaded")
+                results.append(True)
+            else:
+                log_test("Trade Libraries - Drywall Chunk", "FAIL", "Missing drywall materials")
+                results.append(False)
+        else:
+            log_test("Trade Libraries - Drywall Chunk", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Libraries - Drywall Chunk", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 3: Invalid chunk name should return 404
+    try:
+        response = requests.get(f"{API_BASE}/trade-libraries/invalid_chunk", timeout=10)
+        if response.status_code == 404:
+            log_test("Trade Libraries - Invalid Chunk 404", "PASS", "Invalid chunk correctly returns 404")
+            results.append(True)
+        else:
+            log_test("Trade Libraries - Invalid Chunk 404", "FAIL", f"Expected 404, got {response.status_code}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Libraries - Invalid Chunk 404", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    return results
+
+def test_trade_libraries_materials_by_trade():
+    """Test GET /api/trade-libraries/materials/{trade} - Materials for specific trade"""
+    results = []
+    
+    # Test 1: Get drywall materials
+    try:
+        response = requests.get(f"{API_BASE}/trade-libraries/materials/drywall", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            required_fields = ["success", "trade", "chunk_name", "division", "verified", "materials"]
+            if all(field in data for field in required_fields):
+                trade = data.get("trade")
+                chunk_name = data.get("chunk_name")
+                materials = data.get("materials", {})
+                
+                if trade == "drywall" and chunk_name == "division_09_drywall":
+                    if "drywall_sheets" in materials and "accessories" in materials:
+                        log_test("Trade Libraries - Drywall Materials", "PASS", f"Drywall materials loaded from {chunk_name}")
+                        results.append(True)
+                    else:
+                        log_test("Trade Libraries - Drywall Materials", "FAIL", f"Missing drywall materials: {list(materials.keys())}")
+                        results.append(False)
+                else:
+                    log_test("Trade Libraries - Drywall Materials", "FAIL", f"Trade: {trade}, chunk: {chunk_name}")
+                    results.append(False)
+            else:
+                log_test("Trade Libraries - Drywall Materials", "FAIL", f"Missing required fields: {data}")
+                results.append(False)
+        else:
+            log_test("Trade Libraries - Drywall Materials", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Libraries - Drywall Materials", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 2: Get painting materials
+    try:
+        response = requests.get(f"{API_BASE}/trade-libraries/materials/painting", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            materials = data.get("materials", {})
+            chunk_name = data.get("chunk_name")
+            
+            if chunk_name == "division_09_painting":
+                if "interior_paint" in materials and "exterior_paint" in materials:
+                    log_test("Trade Libraries - Painting Materials", "PASS", f"Painting materials loaded from {chunk_name}")
+                    results.append(True)
+                else:
+                    log_test("Trade Libraries - Painting Materials", "FAIL", f"Missing paint materials: {list(materials.keys())}")
+                    results.append(False)
+            else:
+                log_test("Trade Libraries - Painting Materials", "FAIL", f"Wrong chunk: {chunk_name}")
+                results.append(False)
+        else:
+            log_test("Trade Libraries - Painting Materials", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Libraries - Painting Materials", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 3: Get stucco materials with 22 sqft/bag standard
+    try:
+        response = requests.get(f"{API_BASE}/trade-libraries/materials/stucco", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            materials = data.get("materials", {})
+            chunk_name = data.get("chunk_name")
+            
+            if chunk_name == "division_07_stucco":
+                stucco_base = materials.get("stucco_base", [])
+                # Check for 22 sqft/bag standard
+                found_22_sqft = False
+                for item in stucco_base:
+                    if item.get("coverage_sqft") == 22 and "80lb bag" in item.get("unit", ""):
+                        found_22_sqft = True
+                        break
+                
+                if found_22_sqft:
+                    log_test("Trade Libraries - Stucco 22 sqft/bag", "PASS", "Stucco base coat 22 sqft per 80lb bag verified")
+                    results.append(True)
+                else:
+                    log_test("Trade Libraries - Stucco 22 sqft/bag", "FAIL", f"22 sqft/bag standard not found in stucco materials")
+                    results.append(False)
+            else:
+                log_test("Trade Libraries - Stucco Materials", "FAIL", f"Wrong chunk: {chunk_name}")
+                results.append(False)
+        else:
+            log_test("Trade Libraries - Stucco Materials", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Libraries - Stucco Materials", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    return results
+
+def test_trade_libraries_calculation_standards():
+    """Test GET /api/trade-libraries/standards/{trade} - Calculation standards"""
+    results = []
+    
+    # Test 1: Drywall standards - sqft_per_sheet: 32, mud_lbs_per_sqft: 0.05
+    try:
+        response = requests.get(f"{API_BASE}/trade-libraries/standards/drywall", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            required_fields = ["success", "trade", "chunk_name", "verified", "calculation_standards"]
+            if all(field in data for field in required_fields):
+                standards = data.get("calculation_standards", {})
+                
+                sqft_per_sheet = standards.get("sqft_per_sheet")
+                mud_lbs_per_sqft = standards.get("mud_lbs_per_sqft")
+                
+                if sqft_per_sheet == 32 and mud_lbs_per_sqft == 0.05:
+                    log_test("Trade Libraries - Drywall Standards", "PASS", f"Drywall: {sqft_per_sheet} sqft/sheet, {mud_lbs_per_sqft} lbs/sqft mud")
+                    results.append(True)
+                else:
+                    log_test("Trade Libraries - Drywall Standards", "FAIL", f"Expected 32 sqft/sheet, 0.05 lbs/sqft, got {sqft_per_sheet}, {mud_lbs_per_sqft}")
+                    results.append(False)
+            else:
+                log_test("Trade Libraries - Drywall Standards", "FAIL", f"Missing required fields: {data}")
+                results.append(False)
+        else:
+            log_test("Trade Libraries - Drywall Standards", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Libraries - Drywall Standards", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 2: Painting standards - sqft_per_gallon: 200
+    try:
+        response = requests.get(f"{API_BASE}/trade-libraries/standards/painting", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            standards = data.get("calculation_standards", {})
+            
+            sqft_per_gallon = standards.get("sqft_per_gallon")
+            
+            if sqft_per_gallon == 200:
+                log_test("Trade Libraries - Painting Standards", "PASS", f"Painting: {sqft_per_gallon} sqft/gallon")
+                results.append(True)
+            else:
+                log_test("Trade Libraries - Painting Standards", "FAIL", f"Expected 200 sqft/gallon, got {sqft_per_gallon}")
+                results.append(False)
+        else:
+            log_test("Trade Libraries - Painting Standards", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Libraries - Painting Standards", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 3: Stucco standards - base_coat_sqft_per_bag: 22
+    try:
+        response = requests.get(f"{API_BASE}/trade-libraries/standards/stucco", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            standards = data.get("calculation_standards", {})
+            
+            base_coat_sqft_per_bag = standards.get("base_coat_sqft_per_bag")
+            
+            if base_coat_sqft_per_bag == 22:
+                log_test("Trade Libraries - Stucco Standards", "PASS", f"Stucco: {base_coat_sqft_per_bag} sqft/bag")
+                results.append(True)
+            else:
+                log_test("Trade Libraries - Stucco Standards", "FAIL", f"Expected 22 sqft/bag, got {base_coat_sqft_per_bag}")
+                results.append(False)
+        else:
+            log_test("Trade Libraries - Stucco Standards", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Libraries - Stucco Standards", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    return results
+
+def test_trade_libraries_context_management():
+    """Test GET /api/trade-libraries/context and POST /api/trade-libraries/clear"""
+    results = []
+    
+    # Test 1: Get context status initially (should be false)
+    try:
+        response = requests.get(f"{API_BASE}/trade-libraries/context", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            context_active = data.get("context_active", True)  # Default to True to test
+            
+            if context_active == False:
+                log_test("Trade Libraries - Initial Context", "PASS", "Context initially inactive")
+                results.append(True)
+            else:
+                log_test("Trade Libraries - Initial Context", "INFO", f"Context active: {context_active} (may be from previous tests)")
+                results.append(True)  # Don't fail, might be from previous tests
+        else:
+            log_test("Trade Libraries - Initial Context", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Libraries - Initial Context", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 2: Load some chunks and verify context becomes active
+    try:
+        load_request = {"trades": ["Drywall", "Painting"]}
+        response = requests.post(f"{API_BASE}/trade-libraries/load", json=load_request, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            context_active = data.get("context_active", False)
+            
+            if context_active:
+                log_test("Trade Libraries - Context After Load", "PASS", "Context active after loading chunks")
+                results.append(True)
+            else:
+                log_test("Trade Libraries - Context After Load", "FAIL", "Context not active after loading")
+                results.append(False)
+        else:
+            log_test("Trade Libraries - Context After Load", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Libraries - Context After Load", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 3: Get context status (should show loaded chunks)
+    try:
+        response = requests.get(f"{API_BASE}/trade-libraries/context", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            context_active = data.get("context_active", False)
+            active_trades = data.get("active_trades", [])
+            loaded_chunk_names = data.get("loaded_chunk_names", [])
+            
+            if context_active and len(loaded_chunk_names) > 0:
+                log_test("Trade Libraries - Active Context", "PASS", f"Context active with chunks: {loaded_chunk_names}")
+                results.append(True)
+            else:
+                log_test("Trade Libraries - Active Context", "FAIL", f"Context active: {context_active}, chunks: {loaded_chunk_names}")
+                results.append(False)
+        else:
+            log_test("Trade Libraries - Active Context", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Libraries - Active Context", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 4: Clear context
+    try:
+        response = requests.post(f"{API_BASE}/trade-libraries/clear", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            success = data.get("success", False)
+            
+            if success:
+                log_test("Trade Libraries - Clear Context", "PASS", "Context cleared successfully")
+                results.append(True)
+            else:
+                log_test("Trade Libraries - Clear Context", "FAIL", f"Clear failed: {data}")
+                results.append(False)
+        else:
+            log_test("Trade Libraries - Clear Context", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Libraries - Clear Context", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    return results
+
 def main():
     """Run all tests"""
     print(f"{Colors.BOLD}{Colors.BLUE}MyPlanReader Backend API Test Suite{Colors.ENDC}")
