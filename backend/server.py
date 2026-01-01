@@ -1551,6 +1551,200 @@ async def get_division_09_materials():
     }
 
 # ============================================
+# CHUNKED TRADE LIBRARY ENDPOINTS
+# ============================================
+# VERIFIED FIELD STANDARDS BY USA CONSTRUCTION INC.
+# Serving America Since 1986
+
+@app.get("/api/trade-libraries")
+async def get_trade_libraries():
+    """
+    Get all available trade library chunks with verification status.
+    Each chunk includes the 'Serving America since 1986' quality seal.
+    """
+    loader = get_loader()
+    chunks = loader.get_available_chunks()
+    
+    return {
+        "success": True,
+        "total_chunks": len(chunks),
+        "chunks": chunks,
+        "attribution": "Verified Field Standards by USA Construction Inc. - Serving America since 1986"
+    }
+
+@app.get("/api/trade-libraries/{chunk_name}")
+async def get_trade_library_chunk(chunk_name: str):
+    """
+    Get a specific trade library chunk by name.
+    Only loads the requested chunk for AI context management.
+    """
+    loader = get_loader()
+    chunk = loader.load_chunk(chunk_name)
+    
+    if not chunk:
+        raise HTTPException(status_code=404, detail=f"Trade library chunk '{chunk_name}' not found")
+    
+    return {
+        "success": True,
+        "chunk_name": chunk_name,
+        "verified": chunk.is_valid,
+        "metadata": {
+            "quality_seal": chunk.metadata.quality_seal,
+            "heritage": chunk.metadata.heritage,
+            "version": chunk.metadata.version,
+            "division": chunk.metadata.division,
+            "division_name": chunk.metadata.division_name,
+            "description": chunk.metadata.description
+        },
+        "data": chunk.data
+    }
+
+class TradeSelectionRequest(BaseModel):
+    trades: List[str]
+
+@app.post("/api/trade-libraries/load")
+async def load_trade_libraries_for_selection(request: TradeSelectionRequest):
+    """
+    Dynamically load only the specific library chunks required by user's trade selection.
+    
+    This endpoint ensures:
+    1. Only relevant chunks are loaded (e.g., only Painting chunk if $10 add-on selected)
+    2. AI context is properly managed - no cross-contamination between trade data
+    3. Each chunk is validated with 'Serving America since 1986' quality seal
+    
+    Example: If user selects ['Drywall', 'Painting'], only division_09_drywall 
+    and division_09_painting chunks are loaded.
+    """
+    loader = get_loader()
+    context = loader.load_chunks_for_trades(request.trades)
+    
+    # Build response with loaded chunk details
+    loaded_chunks_info = []
+    for chunk_name, chunk in context.loaded_chunks.items():
+        loaded_chunks_info.append({
+            "chunk_name": chunk_name,
+            "division": chunk.metadata.division,
+            "division_name": chunk.metadata.division_name,
+            "verified": chunk.is_valid,
+            "quality_seal": chunk.metadata.quality_seal
+        })
+    
+    return {
+        "success": True,
+        "requested_trades": request.trades,
+        "chunks_loaded": len(context.loaded_chunks),
+        "loaded_chunks": loaded_chunks_info,
+        "context_active": True,
+        "attribution": "Verified Field Standards by USA Construction Inc. - Serving America since 1986"
+    }
+
+@app.get("/api/trade-libraries/context")
+async def get_current_trade_context():
+    """
+    Get the current active trade context.
+    Shows which chunks are currently loaded for AI processing.
+    """
+    loader = get_loader()
+    context = loader.get_current_context()
+    
+    if not context:
+        return {
+            "success": True,
+            "context_active": False,
+            "message": "No trade context currently active. Call /api/trade-libraries/load first."
+        }
+    
+    return {
+        "success": True,
+        "context_active": True,
+        "active_trades": context.active_trades,
+        "loaded_chunk_names": list(context.chunk_names),
+        "total_chunks": len(context.loaded_chunks)
+    }
+
+@app.post("/api/trade-libraries/clear")
+async def clear_trade_context():
+    """Clear the current trade context to free memory"""
+    loader = get_loader()
+    loader.clear_context()
+    
+    return {
+        "success": True,
+        "message": "Trade context cleared"
+    }
+
+@app.get("/api/trade-libraries/materials/{trade}")
+async def get_materials_for_trade(trade: str):
+    """
+    Get materials for a specific trade from the chunked library.
+    Only loads the relevant chunk - avoids loading unnecessary data.
+    """
+    loader = get_loader()
+    chunk_name = loader.get_chunk_for_trade(trade)
+    
+    if not chunk_name:
+        raise HTTPException(
+            status_code=404, 
+            detail=f"No library chunk found for trade '{trade}'"
+        )
+    
+    chunk = loader.load_chunk(chunk_name)
+    if not chunk:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to load chunk '{chunk_name}'"
+        )
+    
+    materials = chunk.data.get("materials", {})
+    standards = chunk.data.get("calculation_standards", {})
+    
+    return {
+        "success": True,
+        "trade": trade,
+        "chunk_name": chunk_name,
+        "division": chunk.metadata.division,
+        "verified": chunk.is_valid,
+        "materials": materials,
+        "calculation_standards": standards,
+        "attribution": chunk.metadata.quality_seal
+    }
+
+@app.get("/api/trade-libraries/standards/{trade}")
+async def get_calculation_standards_for_trade(trade: str):
+    """
+    Get calculation standards for a specific trade.
+    These are the Verified Field Standards by USA Construction Inc.
+    """
+    loader = get_loader()
+    chunk_name = loader.get_chunk_for_trade(trade)
+    
+    if not chunk_name:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No library chunk found for trade '{trade}'"
+        )
+    
+    chunk = loader.load_chunk(chunk_name)
+    if not chunk:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to load chunk '{chunk_name}'"
+        )
+    
+    standards = chunk.data.get("calculation_standards", {})
+    notes = chunk.data.get("notes", [])
+    
+    return {
+        "success": True,
+        "trade": trade,
+        "chunk_name": chunk_name,
+        "verified": chunk.is_valid,
+        "calculation_standards": standards,
+        "notes": notes,
+        "attribution": "Verified Field Standards by USA Construction Inc. - Serving America since 1986"
+    }
+
+# ============================================
 # SESSION SECURITY ENDPOINTS
 # ============================================
 
