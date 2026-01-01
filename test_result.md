@@ -404,11 +404,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Division 09 Field Standards API"
-    - "Manual Takeoff Field Standards"
-    - "Session Security API"
-    - "Division 07 Stucco Standards"
-    - "Frontend Testing"
+    - "Trade Persistence API"
+    - "User Profile Management API" 
+    - "PDF OCR Upload API"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -422,3 +420,5 @@ agent_communication:
     message: "✅ DIVISION 09 FIELD STANDARDS & SESSION SECURITY FULLY TESTED: All 27 backend tests passed. Division 09 materials API returns verified field standards (Drywall: 32 sqft/sheet, Joint compound: 0.05 lbs/sqft, Paint: 200 sqft/gallon). Division 07 stucco standards confirmed (22 sqft/80lb bag). Manual takeoff generates whole-unit quantities with USA Construction Inc. attribution. Session security endpoint working with 10-minute timeout. All field standards match USA Construction Inc. specifications."
   - agent: "testing"
     message: "✅ FRONTEND UI TESTING COMPLETE: All branding, security, and UI requirements successfully verified. MyPlanReader™ branding properly implemented in sidebar with USA Construction Inc. attribution. Legacy badge 'Est. 1986 • Expert-Verified Math' present near payment button. Security features include '40 Years of Trust', reputation text, and session timeout warnings. Navigation fully functional. Tunnel to Towers donation information visible. Session management modal displays when accessing protected features. All UI elements working as expected. Frontend ready for production use."
+  - agent: "testing"
+    message: "✅ NEW FEATURES TESTING COMPLETE: All 39 backend tests passed including new features. Trade Persistence: GET/POST/DELETE /api/trades working with MongoDB persistence, custom trades saved with is_default: false. User Profile Management: GET/PUT profile endpoints working, password change functional, stats tracking operational. PDF OCR Upload: POST /api/upload-blueprint processes PDF files successfully, manual takeoff continues working. All new features fully operational and integrated with existing system."
