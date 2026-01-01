@@ -1033,29 +1033,62 @@ class MaterialCalculator:
         
         return materials
     
-    def generate_full_takeoff(self, data: BlueprintData) -> Dict:
+    def generate_full_takeoff(self, data: BlueprintData, selected_trades: Optional[List[str]] = None) -> Dict:
         """
         Generate complete supplier-ready material takeoff
         VERIFIED FIELD STANDARDS BY USA CONSTRUCTION INC.
         Serving America Since 1986
+        
+        AI Context Management:
+        - If selected_trades is provided, only loads those specific library chunks
+        - Prevents cross-contamination between trade data
+        - Logs which chunks are active for transparency
         """
-        # Division 06 - Wood Framing
-        framing = self.calculate_division_06_framing(data)
-        connectors = self.calculate_connectors(data)
-        fasteners = self.calculate_fasteners(data)
-        anchors = self.calculate_anchors(data)
+        # Set active trades if provided (for AI context management)
+        if selected_trades:
+            self.set_active_trades(selected_trades)
+            logger.info(f"Generating takeoff with active chunks: {self._loaded_chunks}")
         
-        # Division 09 - Finishes (Drywall & Paint)
-        wall_sqft = data.wall_linear_ft * 8  # 8' walls
-        drywall = self.calculate_division_09_drywall(wall_sqft, data.ceiling_sqft)
-        paint = self.calculate_division_09_paint(wall_sqft, data.ceiling_sqft)
+        all_materials = []
+        divisions_included = []
         
-        # Division 07 - Stucco (if exterior)
-        stucco = self.calculate_division_07_stucco(data.exterior_sqft)
+        # Division 06 - Wood Framing (always included for structural)
+        if not selected_trades or self.is_trade_active("framing") or self.is_trade_active("drywall"):
+            logger.info("Including Division 06 - Framing materials")
+            framing = self.calculate_division_06_framing(data)
+            connectors = self.calculate_connectors(data)
+            fasteners = self.calculate_fasteners(data)
+            anchors = self.calculate_anchors(data)
+            all_materials.extend(framing + connectors + fasteners + anchors)
+            divisions_included.append("06 - Wood, Plastics, Composites")
         
-        all_materials = framing + connectors + fasteners + anchors + drywall + paint + stucco
+        # Division 09 - Drywall (if selected or no filter)
+        if not selected_trades or self.is_trade_active("drywall"):
+            logger.info("Including Division 09 - Drywall materials (from active chunk)")
+            wall_sqft = data.wall_linear_ft * 8  # 8' walls
+            drywall = self.calculate_division_09_drywall(wall_sqft, data.ceiling_sqft)
+            all_materials.extend(drywall)
+            if "09 - Finishes" not in str(divisions_included):
+                divisions_included.append("09 - Finishes (Drywall)")
         
-        return {
+        # Division 09 - Paint (if selected or no filter)
+        if not selected_trades or self.is_trade_active("painting") or self.is_trade_active("paint"):
+            logger.info("Including Division 09 - Painting materials (from active chunk)")
+            wall_sqft = data.wall_linear_ft * 8
+            paint = self.calculate_division_09_paint(wall_sqft, data.ceiling_sqft)
+            all_materials.extend(paint)
+            if "09 - Finishes" not in str(divisions_included):
+                divisions_included.append("09 - Finishes (Paint)")
+        
+        # Division 07 - Stucco (if selected or no filter)
+        if not selected_trades or self.is_trade_active("stucco"):
+            logger.info("Including Division 07 - Stucco materials (from active chunk)")
+            stucco = self.calculate_division_07_stucco(data.exterior_sqft)
+            all_materials.extend(stucco)
+            divisions_included.append("07 - Thermal & Moisture Protection (Stucco)")
+        
+        # Build response with AI context info
+        response = {
             "project_info": {
                 "filename": data.filename,
                 "page_count": data.page_count,
@@ -1069,12 +1102,18 @@ class MaterialCalculator:
             "materials": all_materials,
             "summary": {
                 "total_line_items": len(all_materials),
-                "divisions_included": [
-                    "06 - Wood, Plastics, Composites",
-                    "07 - Thermal & Moisture Protection (Stucco)",
-                    "09 - Finishes (Drywall, Paint)"
-                ],
+                "divisions_included": divisions_included,
                 "note": "All quantities rounded UP to whole numbers for supplier ordering",
-                "attribution": "Verified Field Standards by USA Construction Inc. - Serving America Since 1986"
+                "attribution": self.get_attribution()
             }
         }
+        
+        # Add AI context info if chunks were loaded
+        if self._loaded_chunks:
+            response["ai_context"] = {
+                "active_trades": list(self._active_trades),
+                "loaded_chunks": list(self._loaded_chunks),
+                "context_managed": True
+            }
+        
+        return response
