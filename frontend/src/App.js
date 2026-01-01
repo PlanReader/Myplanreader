@@ -1260,13 +1260,98 @@ function UploadPortal({ user, onProcessed, onRequireAuth }) {
               >
                 <div className="flex items-center gap-3">
                   <input type="checkbox" checked={selectedTrades.includes(addon.id)} onChange={() => toggleAddOn(addon.id)} className="w-5 h-5 rounded border-gray-400 text-blue-600" />
-                  <span className="text-gray-800 font-medium">{TRADES[addon.id]?.icon} {addon.label}</span>
+                  <span className="text-gray-800 font-medium">{addon.icon || TRADES[addon.id]?.icon || '🔧'} {addon.label}</span>
                 </div>
                 <span className="text-gray-600 font-semibold">+${addon.price}</span>
               </label>
             ))}
           </div>
+
+          {/* Add Custom Trade */}
+          <div className="mt-4 pt-4 border-t border-gray-200">
+            {!showAddTrade ? (
+              <button
+                onClick={() => setShowAddTrade(true)}
+                className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-800 font-medium"
+              >
+                <Plus className="w-4 h-4" />
+                Add Custom Trade
+              </button>
+            ) : (
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={newTradeName}
+                  onChange={(e) => setNewTradeName(e.target.value)}
+                  placeholder="Trade name (e.g., Framing)"
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  onKeyDown={(e) => e.key === 'Enter' && handleAddTrade()}
+                />
+                <button
+                  onClick={handleAddTrade}
+                  disabled={addingTrade || !newTradeName.trim()}
+                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 text-white rounded-lg text-sm font-medium flex items-center gap-1"
+                >
+                  {addingTrade ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                  Add
+                </button>
+                <button
+                  onClick={() => { setShowAddTrade(false); setNewTradeName(''); }}
+                  className="px-3 py-2 text-gray-500 hover:text-gray-700"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
+
+        {/* PDF Parsed Data Display */}
+        {pdfData && (
+          <div className="bg-white rounded-2xl p-6 mb-6 shadow-sm border border-gray-200">
+            <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+              <FileText className="w-5 h-5 text-green-600" />
+              Blueprint Analysis (OCR)
+            </h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="bg-blue-50 rounded-lg p-3">
+                <p className="text-xs text-blue-600 uppercase tracking-wide">Total Sq Ft</p>
+                <p className="text-xl font-bold text-blue-900">{pdfData.total_sqft?.toLocaleString()}</p>
+              </div>
+              <div className="bg-green-50 rounded-lg p-3">
+                <p className="text-xs text-green-600 uppercase tracking-wide">Wall Linear Ft</p>
+                <p className="text-xl font-bold text-green-900">{pdfData.wall_linear_ft?.toLocaleString()}</p>
+              </div>
+              <div className="bg-purple-50 rounded-lg p-3">
+                <p className="text-xs text-purple-600 uppercase tracking-wide">Stories</p>
+                <p className="text-xl font-bold text-purple-900">{pdfData.num_stories}</p>
+              </div>
+              <div className="bg-amber-50 rounded-lg p-3">
+                <p className="text-xs text-amber-600 uppercase tracking-wide">Foundation</p>
+                <p className="text-xl font-bold text-amber-900 capitalize">{pdfData.foundation_type}</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4 mt-4">
+              <div className="bg-gray-50 rounded-lg p-3 flex items-center gap-3">
+                <span className="text-2xl">🚪</span>
+                <div>
+                  <p className="text-xs text-gray-500">Doors Detected</p>
+                  <p className="text-lg font-bold text-gray-900">{pdfData.num_doors}</p>
+                </div>
+              </div>
+              <div className="bg-gray-50 rounded-lg p-3 flex items-center gap-3">
+                <span className="text-2xl">🪟</span>
+                <div>
+                  <p className="text-xs text-gray-500">Windows Detected</p>
+                  <p className="text-lg font-bold text-gray-900">{pdfData.num_windows}</p>
+                </div>
+              </div>
+            </div>
+            <p className="text-xs text-gray-500 mt-4 text-center">
+              📄 Extracted from {pdfData.page_count} pages using OCR • Verified Field Standards by USA Construction Inc.
+            </p>
+          </div>
+        )}
 
         {/* Donation Impact */}
         <DonationImpact />
