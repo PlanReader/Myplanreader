@@ -527,9 +527,11 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Add Custom Trade Feature"
-    - "User Profile Modal Feature" 
-    - "PDF Upload with OCR Feature"
+    - "Trade Libraries List API"
+    - "Trade Libraries Dynamic Loading API"
+    - "Trade Library Materials by Trade API"
+    - "Trade Library Calculation Standards API"
+    - "Trade Library Context Management"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
