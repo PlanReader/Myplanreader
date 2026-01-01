@@ -162,23 +162,22 @@ function FreeFeatureTooltip({ children }) {
       className="relative inline-block"
       onMouseEnter={() => setShowTooltip(true)}
       onMouseLeave={() => setShowTooltip(false)}
+      onClick={() => setShowTooltip(!showTooltip)}
     >
       {children}
-      {showTooltip && (
-        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-72 p-3 bg-gray-900 text-white text-xs rounded-lg shadow-lg z-50">
-          <div className="flex items-start gap-2">
-            <Info className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="font-semibold text-amber-300 mb-1">Estimation Tool Disclaimer</p>
-              <p>Estimation tool for guidance only. USA Construction Inc. is not responsible for any discrepancies, real or imagined.</p>
-              <p className="mt-1 text-gray-400 italic">Serving America since 1986</p>
-            </div>
-          </div>
-          <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-full">
-            <div className="border-8 border-transparent border-t-gray-900"></div>
+      <div className={`absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-80 p-4 bg-gray-900 text-white text-sm rounded-xl shadow-2xl z-50 transition-all duration-200 ${showTooltip ? 'opacity-100 visible' : 'opacity-0 invisible'}`}>
+        <div className="flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
+          <div>
+            <p className="font-bold text-amber-300 mb-2">Estimation Tool Disclaimer</p>
+            <p className="leading-relaxed">Estimation tool for guidance only. USA Construction Inc. is not responsible for any discrepancies, real or imagined.</p>
+            <p className="mt-2 text-gray-400 italic text-xs">Serving America since 1986</p>
           </div>
         </div>
-      )}
+        <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-full">
+          <div className="border-8 border-transparent border-t-gray-900"></div>
+        </div>
+      </div>
     </div>
   );
 }
