@@ -1572,6 +1572,30 @@ async def get_trade_libraries():
         "attribution": "Verified Field Standards by USA Construction Inc. - Serving America since 1986"
     }
 
+@app.get("/api/trade-libraries/context")
+async def get_current_trade_context():
+    """
+    Get the current active trade context.
+    Shows which chunks are currently loaded for AI processing.
+    """
+    loader = get_loader()
+    context = loader.get_current_context()
+    
+    if not context:
+        return {
+            "success": True,
+            "context_active": False,
+            "message": "No trade context currently active. Call /api/trade-libraries/load first."
+        }
+    
+    return {
+        "success": True,
+        "context_active": True,
+        "active_trades": context.active_trades,
+        "loaded_chunk_names": list(context.chunk_names),
+        "total_chunks": len(context.loaded_chunks)
+    }
+
 @app.get("/api/trade-libraries/{chunk_name}")
 async def get_trade_library_chunk(chunk_name: str):
     """
