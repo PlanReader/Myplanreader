@@ -344,6 +344,42 @@ backend:
         agent: "testing"
         comment: "✅ POST /api/session/purge returns success with 10-minute timeout confirmation. Session security endpoint working correctly for inactivity timeout handling."
 
+  - task: "Trade Persistence API"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ TRADE PERSISTENCE FULLY TESTED: GET /api/trades returns trades including 'Framing'. POST /api/trades successfully adds 'Insulation' trade with icon 🧊 and is_default: false. Duplicate trade POST correctly returns 400 error. DELETE /api/trades/Insulation successfully removes custom trade. All CRUD operations working correctly with MongoDB persistence."
+
+  - task: "User Profile Management API"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ USER PROFILE MANAGEMENT FULLY TESTED: GET /api/profile/{user_id} returns profile with stats (total_projects, completed_projects, total_donated). PUT /api/profile/{user_id} successfully updates name, company, phone fields and persists changes. PUT /api/profile/{user_id}/password changes password from 'test123' to 'newpass123'. New password verified working with POST /api/auth/signin. All profile CRUD operations functional."
+
+  - task: "PDF OCR Upload API"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ PDF OCR UPLOAD FULLY TESTED: POST /api/upload-blueprint successfully processes mock PDF file and returns project_id, parsed_data, and takeoff results. POST /api/manual-takeoff continues working correctly with new code, generating 28 material items. Both PDF parsing and manual takeoff endpoints operational and generating supplier-ready material lists."
+
 frontend:
   - task: "Frontend Testing"
     implemented: true
