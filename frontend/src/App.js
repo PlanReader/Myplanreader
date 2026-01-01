@@ -1541,16 +1541,49 @@ function UploadPortal({ user, onProcessed, onRequireAuth, legalAccepted, onViewL
           <div className="flex justify-center mb-3">
             <LegacyBadge />
           </div>
+
+          {/* Mandatory Disclaimer Checkbox */}
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4">
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={disclaimerAgreed}
+                onChange={(e) => setDisclaimerAgreed(e.target.checked)}
+                className="w-5 h-5 mt-0.5 rounded border-amber-400 text-amber-600 focus:ring-amber-500"
+              />
+              <span className="text-sm text-gray-700">
+                <strong>I agree to the Disclaimer and Terms of Service.</strong>{' '}
+                I understand that MyPlanReader™ is an estimation tool and that USA Construction Inc. is not responsible 
+                for any discrepancies, real or imagined.{' '}
+                <button 
+                  onClick={onViewLegal}
+                  className="text-blue-600 hover:text-blue-800 underline font-medium"
+                >
+                  Read Full Legal Terms
+                </button>
+              </span>
+            </label>
+            <p className="text-xs text-amber-700 mt-2 ml-8 italic">
+              Serving America since 1986
+            </p>
+          </div>
           
           <button
             onClick={handleCheckout}
-            disabled={!selectedFile || isCheckingOut}
-            className="w-full py-4 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 disabled:text-gray-500 text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 shadow-md"
+            disabled={!selectedFile || isCheckingOut || !disclaimerAgreed}
+            className={`w-full py-4 font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 shadow-md ${
+              disclaimerAgreed 
+                ? 'bg-green-600 hover:bg-green-700 text-white' 
+                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+            }`}
+            title={!disclaimerAgreed ? 'Please agree to the disclaimer to proceed' : ''}
           >
             {isCheckingOut ? (
               <><Loader2 className="w-5 h-5 animate-spin" /> Redirecting to payment...</>
             ) : !user ? (
               <><User className="w-5 h-5" /> Sign In to Pay ${totalPrice}</>
+            ) : !disclaimerAgreed ? (
+              <><Scale className="w-5 h-5" /> Agree to Terms to Continue</>
             ) : (
               <><CreditCard className="w-5 h-5" /> Pay ${totalPrice} & Process Blueprint</>
             )}
