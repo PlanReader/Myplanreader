@@ -639,6 +639,291 @@ function AuthModal({ mode, setMode, onSignIn, onSignUp, onClose }) {
   );
 }
 
+// Profile Modal Component
+function ProfileModal({ user, onClose, onUpdateUser }) {
+  const [profile, setProfile] = useState({
+    name: user?.name || '',
+    company: '',
+    phone: '',
+    address: '',
+    city: '',
+    state: '',
+    zip_code: ''
+  });
+  const [stats, setStats] = useState({ total_projects: 0, completed_projects: 0, total_donated: 0 });
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [showPasswordChange, setShowPasswordChange] = useState(false);
+  const [passwords, setPasswords] = useState({ current: '', new: '', confirm: '' });
+  const [message, setMessage] = useState({ type: '', text: '' });
+
+  useEffect(() => {
+    if (user?.id) {
+      fetchProfile();
+    }
+  }, [user]);
+
+  const fetchProfile = async () => {
+    try {
+      const response = await axios.get(`${BACKEND_URL}/api/profile/${user.id}`);
+      setProfile({
+        name: response.data.name || '',
+        company: response.data.company || '',
+        phone: response.data.phone || '',
+        address: response.data.address || '',
+        city: response.data.city || '',
+        state: response.data.state || '',
+        zip_code: response.data.zip_code || ''
+      });
+      setStats(response.data.stats || { total_projects: 0, completed_projects: 0, total_donated: 0 });
+    } catch (error) {
+      console.error('Error fetching profile:', error);
+    }
+    setLoading(false);
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    setMessage({ type: '', text: '' });
+    try {
+      await axios.put(`${BACKEND_URL}/api/profile/${user.id}`, profile);
+      setMessage({ type: 'success', text: 'Profile updated successfully!' });
+      if (onUpdateUser && profile.name !== user.name) {
+        onUpdateUser({ ...user, name: profile.name });
+      }
+    } catch (error) {
+      setMessage({ type: 'error', text: error.response?.data?.detail || 'Failed to update profile' });
+    }
+    setSaving(false);
+  };
+
+  const handlePasswordChange = async () => {
+    if (passwords.new !== passwords.confirm) {
+      setMessage({ type: 'error', text: 'New passwords do not match' });
+      return;
+    }
+    if (passwords.new.length < 6) {
+      setMessage({ type: 'error', text: 'Password must be at least 6 characters' });
+      return;
+    }
+    
+    setSaving(true);
+    setMessage({ type: '', text: '' });
+    try {
+      await axios.put(`${BACKEND_URL}/api/profile/${user.id}/password`, {
+        current_password: passwords.current,
+        new_password: passwords.new
+      });
+      setMessage({ type: 'success', text: 'Password changed successfully!' });
+      setPasswords({ current: '', new: '', confirm: '' });
+      setShowPasswordChange(false);
+    } catch (error) {
+      setMessage({ type: 'error', text: error.response?.data?.detail || 'Failed to change password' });
+    }
+    setSaving(false);
+  };
+
+  if (loading) {
+    return (
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="bg-white rounded-2xl p-8 w-full max-w-lg">
+          <Loader2 className="w-8 h-8 animate-spin text-blue-600 mx-auto" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+            <User className="w-6 h-6 text-blue-600" />
+            My Profile
+          </h2>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+            <X className="w-6 h-6" />
+          </button>
+        </div>
+
+        {/* Stats */}
+        <div className="grid grid-cols-3 gap-4 mb-6">
+          <div className="bg-blue-50 rounded-lg p-3 text-center">
+            <p className="text-2xl font-bold text-blue-700">{stats.total_projects}</p>
+            <p className="text-xs text-blue-600">Total Projects</p>
+          </div>
+          <div className="bg-green-50 rounded-lg p-3 text-center">
+            <p className="text-2xl font-bold text-green-700">{stats.completed_projects}</p>
+            <p className="text-xs text-green-600">Completed</p>
+          </div>
+          <div className="bg-red-50 rounded-lg p-3 text-center">
+            <p className="text-2xl font-bold text-red-700">${stats.total_donated}</p>
+            <p className="text-xs text-red-600">Donated</p>
+          </div>
+        </div>
+
+        {message.text && (
+          <div className={`p-3 rounded-lg mb-4 ${message.type === 'success' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+            {message.text}
+          </div>
+        )}
+
+        {!showPasswordChange ? (
+          <>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                <input
+                  type="text"
+                  value={profile.name}
+                  onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                <input
+                  type="email"
+                  value={user?.email}
+                  disabled
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg bg-gray-50 text-gray-500"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Company</label>
+                <input
+                  type="text"
+                  value={profile.company}
+                  onChange={(e) => setProfile({ ...profile, company: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="Your company name"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                <input
+                  type="tel"
+                  value={profile.phone}
+                  onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="(555) 123-4567"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                <input
+                  type="text"
+                  value={profile.address}
+                  onChange={(e) => setProfile({ ...profile, address: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="Street address"
+                />
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">City</label>
+                  <input
+                    type="text"
+                    value={profile.city}
+                    onChange={(e) => setProfile({ ...profile, city: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">State</label>
+                  <input
+                    type="text"
+                    value={profile.state}
+                    onChange={(e) => setProfile({ ...profile, state: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    maxLength={2}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">ZIP</label>
+                  <input
+                    type="text"
+                    value={profile.zip_code}
+                    onChange={(e) => setProfile({ ...profile, zip_code: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    maxLength={10}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={handleSave}
+                disabled={saving}
+                className="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg flex items-center justify-center gap-2"
+              >
+                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+                Save Changes
+              </button>
+              <button
+                onClick={() => setShowPasswordChange(true)}
+                className="px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg"
+              >
+                Change Password
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
+                <input
+                  type="password"
+                  value={passwords.current}
+                  onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+                <input
+                  type="password"
+                  value={passwords.new}
+                  onChange={(e) => setPasswords({ ...passwords, new: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
+                <input
+                  type="password"
+                  value={passwords.confirm}
+                  onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={handlePasswordChange}
+                disabled={saving}
+                className="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg flex items-center justify-center gap-2"
+              >
+                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
+                Change Password
+              </button>
+              <button
+                onClick={() => { setShowPasswordChange(false); setPasswords({ current: '', new: '', confirm: '' }); }}
+                className="px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg"
+              >
+                Cancel
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // Upload Portal Component
 function UploadPortal({ user, onProcessed, onRequireAuth }) {
   const [isDragging, setIsDragging] = useState(false);
@@ -651,18 +936,62 @@ function UploadPortal({ user, onProcessed, onRequireAuth }) {
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const [stripePromise, setStripePromise] = useState(null);
+  const [customTrades, setCustomTrades] = useState([]);
+  const [showAddTrade, setShowAddTrade] = useState(false);
+  const [newTradeName, setNewTradeName] = useState('');
+  const [addingTrade, setAddingTrade] = useState(false);
+  const [pdfData, setPdfData] = useState(null);
 
   const BASE_PRICE = 25;
   const ADDON_PRICE = 10;
   const DONATION = 1;
   
+  const defaultAddOns = [
+    { id: 'Painting', label: 'Painting', price: ADDON_PRICE, icon: '🎨' },
+    { id: 'Stucco', label: 'Stucco', price: ADDON_PRICE, icon: '🏗️' },
+    { id: 'Exterior Paint', label: 'Exterior Paint', price: ADDON_PRICE, icon: '🏠' }
+  ];
+
   const addOns = [
-    { id: 'Painting', label: 'Painting', price: ADDON_PRICE },
-    { id: 'Stucco', label: 'Stucco', price: ADDON_PRICE },
-    { id: 'Exterior Paint', label: 'Exterior Paint', price: ADDON_PRICE }
+    ...defaultAddOns,
+    ...customTrades.map(t => ({ id: t.name, label: t.name, price: ADDON_PRICE, icon: t.icon || '🔧' }))
   ];
 
   const totalPrice = BASE_PRICE + addOns.filter(a => selectedTrades.includes(a.id)).length * ADDON_PRICE;
+
+  // Fetch custom trades on mount
+  useEffect(() => {
+    fetchTrades();
+  }, []);
+
+  const fetchTrades = async () => {
+    try {
+      const response = await axios.get(`${BACKEND_URL}/api/trades`);
+      const customOnly = response.data.trades_detail?.filter(t => !t.is_default) || [];
+      setCustomTrades(customOnly);
+    } catch (error) {
+      console.error('Error fetching trades:', error);
+    }
+  };
+
+  const handleAddTrade = async () => {
+    if (!newTradeName.trim()) return;
+    
+    setAddingTrade(true);
+    try {
+      await axios.post(`${BACKEND_URL}/api/trades`, {
+        name: newTradeName.trim(),
+        icon: '🔧',
+        color: 'text-gray-700 bg-gray-50'
+      });
+      await fetchTrades();
+      setNewTradeName('');
+      setShowAddTrade(false);
+    } catch (error) {
+      alert(error.response?.data?.detail || 'Failed to add trade');
+    }
+    setAddingTrade(false);
+  };
 
   useEffect(() => {
     const initStripe = async () => {
