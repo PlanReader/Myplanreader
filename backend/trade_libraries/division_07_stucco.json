@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "quality_seal": "Verified Field Standards by USA Construction Inc.",
+    "heritage": "Serving America since 1986",
+    "version": "1.0.0",
+    "division": "07",
+    "division_name": "Thermal and Moisture Protection",
+    "chunk_name": "stucco",
+    "description": "Stucco, exterior plaster, and EIFS materials",
+    "last_updated": "2024-01-01"
+  },
+  "aia_info": {
+    "code": "07",
+    "name": "Thermal and Moisture Protection",
+    "subcategories": [
+      {"code": "07 24 00", "name": "Exterior Insulation and Finish Systems"},
+      {"code": "07 24 13", "name": "Polymer-Based Exterior Insulation and Finish System"},
+      {"code": "07 24 16", "name": "Polymer-Modified Exterior Insulation and Finish System"}
+    ]
+  },
+  "materials": {
+    "stucco_base": [
+      {"name": "Stucco Base Coat (Scratch/Brown) 80lb", "coverage_sqft": 22, "unit": "80lb bag", "note": "Verified Field Standard"},
+      {"name": "Stucco Finish Coat 80lb", "coverage_sqft": 30, "unit": "80lb bag"},
+      {"name": "Portland Cement Type I/II", "unit": "94lb bag"},
+      {"name": "Masonry Sand", "unit": "cubic yard"}
+    ],
+    "lath_and_accessories": [
+      {"name": "Metal Lath 2.5lb Diamond 27x96", "coverage_sqft": 18, "unit": "sheet", "size": "27\"x96\""},
+      {"name": "Stucco Wire 17ga Self-Furring", "coverage_sqft": 18, "unit": "sheet"},
+      {"name": "Weep Screed 10ft", "length_ft": 10, "unit": "piece"},
+      {"name": "Corner Aid 10ft", "length_ft": 10, "unit": "piece"},
+      {"name": "Casing Bead 10ft", "length_ft": 10, "unit": "piece"},
+      {"name": "Control Joint 10ft", "length_ft": 10, "unit": "piece"},
+      {"name": "Expansion Joint 10ft", "length_ft": 10, "unit": "piece"}
+    ],
+    "fasteners": [
+      {"name": "Furring Nails 1.5\"", "unit": "lb"},
+      {"name": "Staples 1\"", "unit": "box"},
+      {"name": "Tie Wire 16ga", "unit": "roll"}
+    ]
+  },
+  "calculation_standards": {
+    "base_coat_sqft_per_bag": 22,
+    "finish_coat_sqft_per_bag": 30,
+    "lath_sqft_per_sheet": 18,
+    "waste_factor": 1.1,
+    "bag_size_lbs": 80,
+    "attribution": "Verified Field Standards by USA Construction Inc."
+  },
+  "notes": [
+    "Scratch/Brown coat: 22 sq ft per 80lb bag (Verified Field Standard)",
+    "Finish coat: 30 sq ft per 80lb bag",
+    "All quantities rounded UP to whole Bags",
+    "Metal lath effective coverage: 18 sq ft per sheet with overlap",
+    "Include 10% waste factor in all calculations"
+  ]
+}

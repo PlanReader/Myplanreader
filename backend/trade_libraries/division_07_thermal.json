@@ -1,0 +1,70 @@
+{
+  "metadata": {
+    "quality_seal": "Verified Field Standards by USA Construction Inc.",
+    "heritage": "Serving America since 1986",
+    "version": "1.0.0",
+    "division": "07",
+    "division_name": "Thermal and Moisture Protection",
+    "chunk_name": "thermal",
+    "description": "Insulation, waterproofing, roofing, and siding materials",
+    "last_updated": "2024-01-01"
+  },
+  "aia_info": {
+    "code": "07",
+    "name": "Thermal and Moisture Protection",
+    "subcategories": [
+      {"code": "07 10 00", "name": "Dampproofing and Waterproofing"},
+      {"code": "07 20 00", "name": "Thermal Protection"},
+      {"code": "07 21 00", "name": "Thermal Insulation"},
+      {"code": "07 30 00", "name": "Steep Slope Roofing"},
+      {"code": "07 40 00", "name": "Roofing and Siding Panels"},
+      {"code": "07 46 00", "name": "Siding"},
+      {"code": "07 50 00", "name": "Membrane Roofing"},
+      {"code": "07 60 00", "name": "Flashing and Sheet Metal"}
+    ]
+  },
+  "materials": {
+    "insulation": [
+      {"name": "R-13 Fiberglass Batt 3.5\"", "r_value": 13, "thickness": "3.5\"", "coverage_sqft": 40, "use": "2x4 walls", "unit": "bag"},
+      {"name": "R-19 Fiberglass Batt 6.25\"", "r_value": 19, "thickness": "6.25\"", "coverage_sqft": 48, "use": "2x6 walls", "unit": "bag"},
+      {"name": "R-30 Fiberglass Batt 10\"", "r_value": 30, "thickness": "10\"", "coverage_sqft": 31, "use": "Attic floors", "unit": "bag"},
+      {"name": "R-38 Fiberglass Batt 12\"", "r_value": 38, "thickness": "12\"", "coverage_sqft": 24, "use": "Attic", "unit": "bag"},
+      {"name": "Rigid Foam XPS 1\"", "r_value": 5, "thickness": "1\"", "coverage_sqft": 32, "use": "Foundation", "unit": "sheet"},
+      {"name": "Rigid Foam XPS 2\"", "r_value": 10, "thickness": "2\"", "coverage_sqft": 32, "use": "Foundation, exterior", "unit": "sheet"}
+    ],
+    "housewrap": [
+      {"name": "Tyvek HomeWrap 9x150", "coverage_sqft": 1350, "unit": "roll"},
+      {"name": "Tyvek CommercialWrap", "coverage_sqft": 1350, "unit": "roll"},
+      {"name": "ZIP System Tape 3.75\"", "length_ft": 90, "unit": "roll"}
+    ],
+    "roofing": [
+      {"name": "Asphalt Shingles 3-Tab", "coverage_sqft": 33, "unit": "bundle"},
+      {"name": "Architectural Shingles", "coverage_sqft": 33, "unit": "bundle"},
+      {"name": "Roofing Felt #15", "coverage_sqft": 400, "unit": "roll"},
+      {"name": "Roofing Felt #30", "coverage_sqft": 200, "unit": "roll"},
+      {"name": "Ice & Water Shield", "coverage_sqft": 67, "unit": "roll"},
+      {"name": "Drip Edge Metal 10ft", "length_ft": 10, "unit": "piece"},
+      {"name": "Ridge Vent 4ft", "length_ft": 4, "unit": "piece"},
+      {"name": "Roofing Nails 1.25\"", "unit": "lb"},
+      {"name": "Roofing Nails 1.5\"", "unit": "lb"}
+    ],
+    "siding": [
+      {"name": "Vinyl Siding", "coverage_sqft": 100, "unit": "carton"},
+      {"name": "Fiber Cement Siding (Hardie) 8.25\"x144\"", "coverage_sqft": 8.25, "unit": "piece"},
+      {"name": "LP SmartSide Siding 8\"x192\"", "coverage_sqft": 10.67, "unit": "piece"}
+    ]
+  },
+  "calculation_standards": {
+    "shingle_bundles_per_square": 3,
+    "felt_overlap_factor": 1.1,
+    "siding_waste_factor": 1.15,
+    "insulation_waste_factor": 1.05,
+    "attribution": "Verified Field Standards by USA Construction Inc."
+  },
+  "notes": [
+    "Roofing: 3 bundles = 1 square (100 sq ft)",
+    "All quantities rounded UP to whole units",
+    "Include 10-15% waste factor for roofing and siding",
+    "Ice & water shield required at eaves and valleys"
+  ]
+}

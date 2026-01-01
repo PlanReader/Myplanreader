@@ -1,0 +1,128 @@
+{
+  "metadata": {
+    "quality_seal": "Verified Field Standards by USA Construction Inc.",
+    "heritage": "Serving America since 1986",
+    "version": "1.0.0",
+    "division": "06",
+    "division_name": "Wood, Plastics, and Composites",
+    "chunk_name": "framing",
+    "description": "Rough carpentry, finish carpentry, structural panels, and connectors",
+    "last_updated": "2024-01-01"
+  },
+  "aia_info": {
+    "code": "06",
+    "name": "Wood, Plastics, and Composites",
+    "subcategories": [
+      {"code": "06 10 00", "name": "Rough Carpentry"},
+      {"code": "06 11 00", "name": "Wood Framing"},
+      {"code": "06 12 00", "name": "Structural Panels"},
+      {"code": "06 15 00", "name": "Wood Decking"},
+      {"code": "06 17 00", "name": "Shop-Fabricated Structural Wood"},
+      {"code": "06 20 00", "name": "Finish Carpentry"},
+      {"code": "06 40 00", "name": "Architectural Woodwork"}
+    ]
+  },
+  "lumber_sizes": {
+    "dimensional": [
+      {"nominal": "2x4", "actual": "1.5x3.5", "lengths": [8, 10, 12, 14, 16, 20]},
+      {"nominal": "2x6", "actual": "1.5x5.5", "lengths": [8, 10, 12, 14, 16, 20]},
+      {"nominal": "2x8", "actual": "1.5x7.25", "lengths": [8, 10, 12, 14, 16, 20]},
+      {"nominal": "2x10", "actual": "1.5x9.25", "lengths": [8, 10, 12, 14, 16, 20]},
+      {"nominal": "2x12", "actual": "1.5x11.25", "lengths": [8, 10, 12, 14, 16, 20]},
+      {"nominal": "4x4", "actual": "3.5x3.5", "lengths": [8, 10, 12, 14, 16]},
+      {"nominal": "4x6", "actual": "3.5x5.5", "lengths": [8, 10, 12, 14, 16]},
+      {"nominal": "6x6", "actual": "5.5x5.5", "lengths": [8, 10, 12, 14, 16, 20]}
+    ],
+    "boards": [
+      {"nominal": "1x4", "actual": "0.75x3.5", "lengths": [8, 10, 12, 14, 16]},
+      {"nominal": "1x6", "actual": "0.75x5.5", "lengths": [8, 10, 12, 14, 16]},
+      {"nominal": "1x8", "actual": "0.75x7.25", "lengths": [8, 10, 12, 14, 16]},
+      {"nominal": "1x10", "actual": "0.75x9.25", "lengths": [8, 10, 12, 14, 16]},
+      {"nominal": "1x12", "actual": "0.75x11.25", "lengths": [8, 10, 12, 14, 16]}
+    ],
+    "sheathing": [
+      {"type": "plywood", "thickness": "1/2\"", "size": "4x8", "sqft": 32},
+      {"type": "plywood", "thickness": "5/8\"", "size": "4x8", "sqft": 32},
+      {"type": "plywood", "thickness": "3/4\"", "size": "4x8", "sqft": 32},
+      {"type": "OSB", "thickness": "7/16\"", "size": "4x8", "sqft": 32},
+      {"type": "OSB", "thickness": "1/2\"", "size": "4x8", "sqft": 32},
+      {"type": "OSB", "thickness": "5/8\"", "size": "4x8", "sqft": 32}
+    ]
+  },
+  "fasteners": {
+    "nails": [
+      {"name": "16d Common Nails", "length": "3.5\"", "use": "Framing, structural connections", "unit": "lb"},
+      {"name": "16d Sinker Nails", "length": "3.25\"", "use": "General framing", "unit": "lb"},
+      {"name": "10d Common Nails", "length": "3\"", "use": "Sheathing, blocking", "unit": "lb"},
+      {"name": "8d Common Nails", "length": "2.5\"", "use": "Sheathing, subfloor", "unit": "lb"},
+      {"name": "8d Box Nails", "length": "2.5\"", "use": "Light framing", "unit": "lb"}
+    ],
+    "screws": [
+      {"name": "#8 x 2\" Wood Screws", "length": "2\"", "use": "Light duty connections", "unit": "box"},
+      {"name": "#8 x 3\" Wood Screws", "length": "3\"", "use": "Deck boards, framing", "unit": "box"},
+      {"name": "#10 x 3\" Structural Screws", "length": "3\"", "use": "Structural connections", "unit": "box"},
+      {"name": "#10 x 4\" Structural Screws", "length": "4\"", "use": "Heavy structural", "unit": "box"},
+      {"name": "GRK RSS 5/16 x 3\"", "length": "3\"", "use": "Structural, replaces lag bolts", "unit": "box"}
+    ],
+    "bolts": [
+      {"name": "1/2\" x 6\" Carriage Bolt", "length": "6\"", "use": "Post connections", "unit": "each"},
+      {"name": "1/2\" x 8\" Carriage Bolt", "length": "8\"", "use": "Beam connections", "unit": "each"},
+      {"name": "5/8\" x 6\" Hex Bolt", "length": "6\"", "use": "Heavy structural", "unit": "each"},
+      {"name": "1/2\" x 10\" Anchor Bolt", "length": "10\"", "use": "Sill plate to foundation", "unit": "each"},
+      {"name": "5/8\" x 10\" J-Bolt", "length": "10\"", "use": "Foundation anchor", "unit": "each"}
+    ]
+  },
+  "concrete_anchors": [
+    {"name": "Wedge Anchor 1/2\" x 4\"", "type": "wedge", "diameter": "1/2\"", "length": "4\"", "use": "Concrete, sill plates"},
+    {"name": "Wedge Anchor 1/2\" x 5.5\"", "type": "wedge", "diameter": "1/2\"", "length": "5.5\"", "use": "Concrete, ledger boards"},
+    {"name": "Wedge Anchor 5/8\" x 6\"", "type": "wedge", "diameter": "5/8\"", "length": "6\"", "use": "Heavy duty concrete"},
+    {"name": "Sleeve Anchor 3/8\" x 3\"", "type": "sleeve", "diameter": "3/8\"", "length": "3\"", "use": "Block, brick"},
+    {"name": "Sleeve Anchor 1/2\" x 4\"", "type": "sleeve", "diameter": "1/2\"", "length": "4\"", "use": "Block, brick"},
+    {"name": "Tapcon 3/16\" x 1.75\"", "type": "tapcon", "diameter": "3/16\"", "length": "1.75\"", "use": "Light duty concrete/block"},
+    {"name": "Tapcon 1/4\" x 2.75\"", "type": "tapcon", "diameter": "1/4\"", "length": "2.75\"", "use": "Medium duty concrete/block"},
+    {"name": "Tapcon 1/4\" x 4\"", "type": "tapcon", "diameter": "1/4\"", "length": "4\"", "use": "Heavy duty concrete/block"}
+  ],
+  "simpson_connectors": {
+    "hurricane_ties": [
+      {"model": "H2.5A", "name": "Hurricane Tie", "description": "Single-sided hurricane/seismic tie", "use": "Secures roof trusses/rafters to top plate", "uplift_load": "505 lb", "fasteners": "10-10d x 1.5\" nails", "unit": "each", "pack_qty": 100},
+      {"model": "H1", "name": "Hurricane Tie", "description": "Light-duty hurricane tie", "use": "Light truss/rafter to top plate", "uplift_load": "175 lb", "fasteners": "4-8d x 1.5\" nails", "unit": "each", "pack_qty": 100},
+      {"model": "H10A", "name": "Hurricane Tie", "description": "Heavy-duty hurricane tie", "use": "Heavy truss/rafter to top plate", "uplift_load": "1070 lb", "fasteners": "14-10d x 1.5\" nails", "unit": "each", "pack_qty": 50}
+    ],
+    "joist_hangers": [
+      {"model": "LUS26", "name": "Face-Mount Joist Hanger 2x6", "use": "Joist to beam/header connection", "load": "790 lb", "fasteners": "10-10d x 1.5\" nails", "lumber": "2x6", "unit": "each", "pack_qty": 25},
+      {"model": "LUS28", "name": "Face-Mount Joist Hanger 2x8", "use": "Joist to beam/header connection", "load": "1015 lb", "fasteners": "10-10d x 1.5\" nails", "lumber": "2x8", "unit": "each", "pack_qty": 25},
+      {"model": "LUS210", "name": "Face-Mount Joist Hanger 2x10", "use": "Joist to beam/header connection", "load": "1290 lb", "fasteners": "10-10d x 1.5\" nails", "lumber": "2x10", "unit": "each", "pack_qty": 25},
+      {"model": "LUS212", "name": "Face-Mount Joist Hanger 2x12", "use": "Joist to beam/header connection", "load": "1595 lb", "fasteners": "10-10d x 1.5\" nails", "lumber": "2x12", "unit": "each", "pack_qty": 25}
+    ],
+    "angle_brackets": [
+      {"model": "A35", "name": "Framing Angle", "use": "General framing connections, blocking, corners", "load": "1055 lb", "fasteners": "18-10d x 1.5\" nails", "unit": "each", "pack_qty": 100},
+      {"model": "A34", "name": "Framing Angle", "use": "Light framing, nailer plates", "load": "555 lb", "fasteners": "10-10d nails", "unit": "each", "pack_qty": 100},
+      {"model": "L50", "name": "Reinforcing Angle", "use": "Beam/post connections", "load": "1760 lb", "fasteners": "14-10d nails", "unit": "each", "pack_qty": 50}
+    ],
+    "post_bases": [
+      {"model": "ABU44", "name": "Adjustable Post Base 4x4", "use": "4x4 post to concrete", "load": "3770 lb", "fasteners": "4-10d nails + anchor", "post_size": "4x4", "unit": "each", "pack_qty": 10},
+      {"model": "ABU66", "name": "Adjustable Post Base 6x6", "use": "6x6 post to concrete", "load": "7615 lb", "fasteners": "varies + anchor", "post_size": "6x6", "unit": "each", "pack_qty": 10},
+      {"model": "PB44", "name": "Post Base 4x4", "use": "4x4 post to concrete", "load": "1795 lb", "fasteners": "4-16d nails", "post_size": "4x4", "unit": "each", "pack_qty": 25}
+    ],
+    "post_caps": [
+      {"model": "BC4", "name": "Post Cap 4x4", "use": "4x4 post to beam", "load": "4560 lb", "fasteners": "8-16d nails", "post_size": "4x4", "unit": "each", "pack_qty": 25},
+      {"model": "BC6", "name": "Post Cap 6x6", "use": "6x6 post to beam", "load": "7300 lb", "fasteners": "8-16d nails", "post_size": "6x6", "unit": "each", "pack_qty": 10}
+    ],
+    "hold_downs": [
+      {"model": "HDU2", "name": "Holdown", "use": "Shear wall holdown", "load": "3075 lb", "fasteners": "SDS screws", "unit": "each", "pack_qty": 10},
+      {"model": "HDU4", "name": "Holdown", "use": "Heavy-duty shear wall", "load": "4565 lb", "fasteners": "SDS screws", "unit": "each", "pack_qty": 10}
+    ],
+    "straps": [
+      {"model": "LSTA12", "name": "Strap Tie 12\"", "use": "Truss bracing, general strapping", "load": "1545 lb", "fasteners": "10-10d nails", "length": "12\"", "unit": "each", "pack_qty": 100},
+      {"model": "LSTA18", "name": "Strap Tie 18\"", "use": "Truss bracing, general strapping", "load": "1545 lb", "fasteners": "16-10d nails", "length": "18\"", "unit": "each", "pack_qty": 100},
+      {"model": "MST37", "name": "Medium Strap Tie 37\"", "use": "Wall plate splices, rafters", "load": "820 lb", "fasteners": "14-8d nails", "length": "37\"", "unit": "each", "pack_qty": 100}
+    ]
+  },
+  "calculation_standards": {
+    "studs_per_linear_ft": 0.75,
+    "stud_spacing_inches": 16,
+    "plates_per_wall_run": 3,
+    "waste_factor": 1.1,
+    "sheathing_sqft_per_sheet": 32
+  }
+}

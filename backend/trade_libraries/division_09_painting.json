@@ -1,0 +1,64 @@
+{
+  "metadata": {
+    "quality_seal": "Verified Field Standards by USA Construction Inc.",
+    "heritage": "Serving America since 1986",
+    "version": "1.0.0",
+    "division": "09",
+    "division_name": "Finishes",
+    "chunk_name": "painting",
+    "description": "Interior and exterior painting and coating materials",
+    "last_updated": "2024-01-01"
+  },
+  "aia_info": {
+    "code": "09",
+    "name": "Finishes",
+    "subcategories": [
+      {"code": "09 90 00", "name": "Painting and Coating"},
+      {"code": "09 91 00", "name": "Painting"},
+      {"code": "09 93 00", "name": "Staining and Transparent Finishing"},
+      {"code": "09 96 00", "name": "High-Performance Coatings"}
+    ]
+  },
+  "materials": {
+    "interior_paint": [
+      {"name": "Interior Primer", "coverage_sqft": 200, "unit": "gallon", "coats": 1},
+      {"name": "Interior Latex Paint (Flat)", "coverage_sqft": 200, "unit": "gallon", "coats": 2, "sheen": "flat"},
+      {"name": "Interior Latex Paint (Eggshell)", "coverage_sqft": 200, "unit": "gallon", "coats": 2, "sheen": "eggshell"},
+      {"name": "Interior Latex Paint (Satin)", "coverage_sqft": 200, "unit": "gallon", "coats": 2, "sheen": "satin"},
+      {"name": "Interior Latex Paint (Semi-Gloss)", "coverage_sqft": 200, "unit": "gallon", "coats": 2, "sheen": "semi-gloss"}
+    ],
+    "exterior_paint": [
+      {"name": "Exterior Primer", "coverage_sqft": 200, "unit": "gallon", "coats": 1},
+      {"name": "Exterior Latex Paint", "coverage_sqft": 200, "unit": "gallon", "coats": 2},
+      {"name": "Exterior Acrylic Paint", "coverage_sqft": 250, "unit": "gallon", "coats": 2}
+    ],
+    "supplies": [
+      {"name": "Paint Roller 9\"", "unit": "each"},
+      {"name": "Roller Cover 9\" (3/8\" nap)", "unit": "each"},
+      {"name": "Paint Brush 2\"", "unit": "each"},
+      {"name": "Paint Brush 4\"", "unit": "each"},
+      {"name": "Painters Tape 1.5\" Blue", "length_ft": 60, "unit": "roll"},
+      {"name": "Drop Cloth 9x12", "size": "9x12", "unit": "each"},
+      {"name": "Extension Pole 4-8ft", "unit": "each"},
+      {"name": "Paint Tray", "unit": "each"},
+      {"name": "Caulk Tubes (Paintable)", "unit": "tube"}
+    ]
+  },
+  "calculation_standards": {
+    "sqft_per_gallon": 200,
+    "standard_coats": 2,
+    "primer_coats": 1,
+    "exterior_sqft_per_gallon": 300,
+    "roller_coverage_sqft": 500,
+    "brush_coverage_sqft": 200,
+    "tape_coverage_sqft": 50,
+    "drop_cloth_coverage_sqft": 100,
+    "attribution": "Verified Field Standards by USA Construction Inc."
+  },
+  "notes": [
+    "Standard coverage: 200 sq ft per gallon for 2 coats",
+    "All quantities rounded UP to whole Gallons",
+    "Primer applied at 1 coat, paint at 2 coats",
+    "Exterior surfaces may require additional coverage due to texture"
+  ]
+}
