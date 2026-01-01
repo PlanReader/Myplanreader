@@ -1557,14 +1557,13 @@ function UploadPortal({ user, onProcessed, onRequireAuth, legalAccepted, onViewL
                 className="w-5 h-5 mt-0.5 rounded border-amber-400 text-amber-600 focus:ring-amber-500"
               />
               <span className="text-sm text-gray-700">
-                <strong>I agree to the Disclaimer and Terms of Service.</strong>{' '}
-                I understand that MyPlanReader™ is an estimation tool and that USA Construction Inc. is not responsible 
-                for any discrepancies, real or imagined.{' '}
+                <strong>Myplanreader is AI and can make mistakes.</strong>{' '}
+                I have read and{' '}
                 <button 
-                  onClick={onViewLegal}
-                  className="text-blue-600 hover:text-blue-800 underline font-medium"
+                  onClick={(e) => { e.preventDefault(); onViewLegal(); }}
+                  className="text-blue-600 hover:text-blue-800 underline font-semibold"
                 >
-                  Read Full Legal Terms
+                  Accept Terms & Conditions
                 </button>
               </span>
             </label>
