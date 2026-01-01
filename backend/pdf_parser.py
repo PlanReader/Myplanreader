@@ -381,10 +381,26 @@ class MaterialCalculator:
     VERIFIED FIELD STANDARDS BY USA CONSTRUCTION INC.
     Serving America Since 1986 - 40 Years of Industry Experience
     ============================================
+    
+    AI Context Management:
+    - Uses chunked trade library for calculations
+    - Only pulls from active chunks based on trade selection
+    - Prevents hallucination by isolating trade data
     """
     
-    def __init__(self):
-        # Verified Field Standards by USA Construction Inc.
+    def __init__(self, active_trades: Optional[List[str]] = None):
+        """
+        Initialize calculator with optional trade selection for AI context management.
+        
+        Args:
+            active_trades: List of trades to load (e.g., ['Drywall', 'Painting'])
+                          If None, loads default standards
+        """
+        self._active_trades: Set[str] = set()
+        self._loaded_chunks: Set[str] = set()
+        self._trade_context = None
+        
+        # Verified Field Standards by USA Construction Inc. (defaults)
         self.DRYWALL_SQFT_PER_SHEET = 32  # 4x8 sheet = 32 sq ft
         self.DRYWALL_MUD_LBS_PER_SQFT = 0.05  # 0.05 lbs mud per sq ft
         self.DRYWALL_MUD_BOX_SIZE = 50  # 50lb boxes
@@ -394,6 +410,71 @@ class MaterialCalculator:
         
         self.STUCCO_SQFT_PER_BAG = 22  # Scratch/brown coat: 22 sq ft per 80lb bag
         self.STUCCO_BAG_SIZE = 80  # 80lb bags
+        
+        # Load chunks if trades specified
+        if active_trades:
+            self.set_active_trades(active_trades)
+    
+    def set_active_trades(self, trades: List[str]) -> None:
+        """
+        Set active trades and load corresponding library chunks.
+        This is the key method for AI context management.
+        """
+        try:
+            from trade_libraries import get_loader
+            loader = get_loader()
+            self._trade_context = loader.load_chunks_for_trades(trades)
+            self._active_trades = set(trades)
+            self._loaded_chunks = self._trade_context.chunk_names
+            
+            logger.info(f"MaterialCalculator: Active trades set to {trades}")
+            logger.info(f"MaterialCalculator: Loaded chunks: {self._loaded_chunks}")
+            
+            # Update standards from loaded chunks
+            self._load_standards_from_chunks()
+        except ImportError:
+            logger.warning("Trade library loader not available, using defaults")
+    
+    def _load_standards_from_chunks(self) -> None:
+        """Load calculation standards from active chunks"""
+        if not self._trade_context:
+            return
+        
+        # Load drywall standards
+        drywall_standards = self._trade_context.get_calculation_standards("division_09_drywall")
+        if drywall_standards:
+            self.DRYWALL_SQFT_PER_SHEET = drywall_standards.get("sqft_per_sheet", 32)
+            self.DRYWALL_MUD_LBS_PER_SQFT = drywall_standards.get("mud_lbs_per_sqft", 0.05)
+            self.DRYWALL_MUD_BOX_SIZE = drywall_standards.get("mud_box_size_lbs", 50)
+            logger.info("Loaded drywall standards from chunk")
+        
+        # Load paint standards
+        paint_standards = self._trade_context.get_calculation_standards("division_09_painting")
+        if paint_standards:
+            self.PAINT_SQFT_PER_GALLON = paint_standards.get("sqft_per_gallon", 200)
+            self.PAINT_COATS = paint_standards.get("standard_coats", 2)
+            logger.info("Loaded painting standards from chunk")
+        
+        # Load stucco standards
+        stucco_standards = self._trade_context.get_calculation_standards("division_07_stucco")
+        if stucco_standards:
+            self.STUCCO_SQFT_PER_BAG = stucco_standards.get("base_coat_sqft_per_bag", 22)
+            self.STUCCO_BAG_SIZE = stucco_standards.get("bag_size_lbs", 80)
+            logger.info("Loaded stucco standards from chunk")
+    
+    def is_trade_active(self, trade: str) -> bool:
+        """Check if a trade is in the active context"""
+        if not self._active_trades:
+            return True  # If no context set, allow all trades
+        return trade.lower() in [t.lower() for t in self._active_trades]
+    
+    def get_active_chunks(self) -> Set[str]:
+        """Get the set of currently loaded chunk names"""
+        return self._loaded_chunks
+    
+    def get_attribution(self) -> str:
+        """Get the attribution string for materials"""
+        return "Verified Field Standards by USA Construction Inc. - Serving America since 1986"
     
     def calculate_division_09_drywall(self, wall_sqft: float, ceiling_sqft: float) -> List[Dict]:
         """
