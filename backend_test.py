@@ -1196,6 +1196,20 @@ def main():
     # Test Session Security
     results.append(test_session_security())
     
+    print(f"\n{Colors.BOLD}{Colors.BLUE}=== NEW FEATURES TESTS - TRADE PERSISTENCE, PROFILE MANAGEMENT, PDF OCR ==={Colors.ENDC}")
+    
+    # Test Trade Persistence
+    trade_persistence_results = test_trade_persistence()
+    results.extend(trade_persistence_results)
+    
+    # Test User Profile Management
+    profile_management_results = test_user_profile_management()
+    results.extend(profile_management_results)
+    
+    # Test PDF OCR Upload
+    pdf_ocr_results = test_pdf_ocr_upload()
+    results.extend(pdf_ocr_results)
+    
     # Summary
     print("=" * 60)
     passed = sum(1 for r in results if r is True)
@@ -1206,10 +1220,10 @@ def main():
     print(f"Failed: {Colors.RED}{total - passed}{Colors.ENDC}/{total}")
     
     if passed == total:
-        print(f"{Colors.GREEN}{Colors.BOLD}✅ All tests passed! Division 09 field standards and session security working correctly.{Colors.ENDC}")
+        print(f"{Colors.GREEN}{Colors.BOLD}✅ All tests passed! New features (Trade persistence, Profile management, PDF OCR) working correctly.{Colors.ENDC}")
         return 0
     else:
-        print(f"{Colors.RED}{Colors.BOLD}❌ Some tests failed. Check the Division 09 field standards and session security endpoints.{Colors.ENDC}")
+        print(f"{Colors.RED}{Colors.BOLD}❌ Some tests failed. Check the new features and existing endpoints.{Colors.ENDC}")
         return 1
 
 if __name__ == "__main__":
