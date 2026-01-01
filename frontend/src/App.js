@@ -481,8 +481,18 @@ function App() {
     );
   }
 
+  // Show Legal Terms page if requested
+  if (showLegalTerms) {
+    return (
+      <LegalTerms 
+        onAccept={handleLegalAccept}
+        onBack={() => setShowLegalTerms(false)}
+      />
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gray-50" data-testid="app-container">
+    <div className="min-h-screen bg-gray-50 flex flex-col" data-testid="app-container">
       {/* Session Warning Modal */}
       {showSessionWarning && (
         <SessionWarningModal 
