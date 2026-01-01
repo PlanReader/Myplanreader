@@ -7,6 +7,11 @@ Uses PyMuPDF (fitz) for text extraction and Tesseract OCR for scanned images
 VERIFIED FIELD STANDARDS BY USA CONSTRUCTION INC.
 Serving America Since 1986 - 40 Years of Industry Experience
 ============================================
+
+AI Context Management:
+- Uses chunked trade library loader
+- Only loads relevant chunks based on trade selection
+- Prevents cross-contamination between trade data
 """
 
 import fitz  # PyMuPDF
@@ -15,8 +20,12 @@ from PIL import Image
 import io
 import re
 import math
-from typing import Dict, List, Optional, Tuple
+import logging
+from typing import Dict, List, Optional, Tuple, Set
 from dataclasses import dataclass, asdict
+
+# Configure logging for AI context management
+logger = logging.getLogger(__name__)
 
 # ============================================
 # VERIFIED FIELD STANDARDS BY USA CONSTRUCTION INC.
