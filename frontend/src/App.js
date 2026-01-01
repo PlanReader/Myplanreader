@@ -169,8 +169,8 @@ function FreeFeatureTooltip({ children }) {
         <div className="flex items-start gap-3">
           <AlertCircle className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="font-bold text-amber-300 mb-2">Estimation Tool Disclaimer</p>
-            <p className="leading-relaxed">Estimation tool for guidance only. USA Construction Inc. is not responsible for any discrepancies, real or imagined.</p>
+            <p className="font-bold text-amber-300 mb-2">AI Estimation Disclaimer</p>
+            <p className="leading-relaxed">Myplanreader is AI and can make mistakes. USA Construction Inc. is not responsible for any discrepancies, real or imagined.</p>
             <p className="mt-2 text-gray-400 italic text-xs">Serving America since 1986</p>
           </div>
         </div>
