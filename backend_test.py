@@ -737,6 +737,358 @@ def test_session_security():
         log_test("Session Security", "FAIL", f"Exception: {str(e)}")
         return False
 
+# ============================================
+# NEW FEATURES TESTS - TRADE PERSISTENCE, PROFILE MANAGEMENT, PDF OCR
+# ============================================
+
+def test_trade_persistence():
+    """Test Trade Persistence - GET/POST/DELETE /api/trades"""
+    results = []
+    
+    # Test 1: GET /api/trades - Should return trades including "Framing" (added earlier)
+    try:
+        response = requests.get(f"{API_BASE}/trades", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if "trades" in data and "trades_detail" in data:
+                trades = data.get("trades", [])
+                trades_detail = data.get("trades_detail", [])
+                
+                # Check if Framing exists (from earlier tests)
+                framing_exists = "Framing" in trades
+                if framing_exists:
+                    log_test("Trade Persistence - GET Trades (Framing)", "PASS", f"Found 'Framing' in trades list: {trades}")
+                else:
+                    log_test("Trade Persistence - GET Trades (Framing)", "INFO", f"'Framing' not found, will test with existing trades: {trades}")
+                
+                results.append(True)  # GET trades works
+            else:
+                log_test("Trade Persistence - GET Trades", "FAIL", f"Invalid response format: {data}")
+                results.append(False)
+        else:
+            log_test("Trade Persistence - GET Trades", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Persistence - GET Trades", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 2: POST /api/trades - Add a new trade: {"name": "Insulation", "icon": "🧊"}
+    try:
+        new_trade = {
+            "name": "Insulation",
+            "icon": "🧊"
+        }
+        
+        response = requests.post(f"{API_BASE}/trades", json=new_trade, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if data.get("success") and "trade" in data:
+                trade_data = data.get("trade", {})
+                if trade_data.get("name") == "Insulation" and trade_data.get("icon") == "🧊":
+                    log_test("Trade Persistence - POST New Trade", "PASS", f"Successfully added 'Insulation' trade with icon 🧊")
+                    results.append(True)
+                else:
+                    log_test("Trade Persistence - POST New Trade", "FAIL", f"Trade data mismatch: {trade_data}")
+                    results.append(False)
+            else:
+                log_test("Trade Persistence - POST New Trade", "FAIL", f"Invalid response format: {data}")
+                results.append(False)
+        elif response.status_code == 400 and "already exists" in response.text:
+            log_test("Trade Persistence - POST New Trade", "PASS", f"Trade 'Insulation' already exists (expected behavior)")
+            results.append(True)
+        else:
+            log_test("Trade Persistence - POST New Trade", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Persistence - POST New Trade", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 3: GET /api/trades - Verify "Insulation" appears in trades_detail with is_default: false
+    try:
+        response = requests.get(f"{API_BASE}/trades", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            trades_detail = data.get("trades_detail", [])
+            
+            insulation_found = False
+            for trade in trades_detail:
+                if trade.get("name") == "Insulation":
+                    if trade.get("is_default") == False:
+                        log_test("Trade Persistence - Verify Insulation", "PASS", f"'Insulation' found with is_default: false")
+                        insulation_found = True
+                    else:
+                        log_test("Trade Persistence - Verify Insulation", "FAIL", f"'Insulation' found but is_default is not false: {trade}")
+                    break
+            
+            if not insulation_found:
+                log_test("Trade Persistence - Verify Insulation", "FAIL", f"'Insulation' not found in trades_detail: {[t.get('name') for t in trades_detail]}")
+            
+            results.append(insulation_found)
+        else:
+            log_test("Trade Persistence - Verify Insulation", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Persistence - Verify Insulation", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 4: POST /api/trades with same name - Should return error 400 (already exists)
+    try:
+        duplicate_trade = {
+            "name": "Insulation",
+            "icon": "❄️"
+        }
+        
+        response = requests.post(f"{API_BASE}/trades", json=duplicate_trade, timeout=10)
+        if response.status_code == 400 and "already exists" in response.text:
+            log_test("Trade Persistence - Duplicate Trade Error", "PASS", f"Correctly rejected duplicate 'Insulation' trade")
+            results.append(True)
+        else:
+            log_test("Trade Persistence - Duplicate Trade Error", "FAIL", f"Expected 400 error, got HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Persistence - Duplicate Trade Error", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 5: DELETE /api/trades/Insulation - Should delete the custom trade
+    try:
+        response = requests.delete(f"{API_BASE}/trades/Insulation", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if data.get("success"):
+                log_test("Trade Persistence - DELETE Trade", "PASS", f"Successfully deleted 'Insulation' trade")
+                results.append(True)
+            else:
+                log_test("Trade Persistence - DELETE Trade", "FAIL", f"Delete response indicates failure: {data}")
+                results.append(False)
+        elif response.status_code == 404:
+            log_test("Trade Persistence - DELETE Trade", "FAIL", f"Trade 'Insulation' not found for deletion")
+            results.append(False)
+        else:
+            log_test("Trade Persistence - DELETE Trade", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Trade Persistence - DELETE Trade", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    return results
+
+def test_user_profile_management():
+    """Test User Profile Management - GET/PUT /api/profile/{user_id}, PUT /api/profile/{user_id}/password"""
+    results = []
+    
+    # First, create or get a test user
+    test_user = {
+        "email": "test_profile@myplanreader.com",
+        "password": "test123",
+        "name": "Test Profile"
+    }
+    
+    # Try to create user
+    try:
+        response = requests.post(f"{API_BASE}/auth/signup", json=test_user, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            user_id = data["user"]["id"]
+            log_test("Profile Management - Create Test User", "PASS", f"Created test user with ID: {user_id}")
+        elif response.status_code == 400 and "already registered" in response.text:
+            # User exists, sign in to get ID
+            signin_data = {"email": test_user["email"], "password": test_user["password"]}
+            signin_response = requests.post(f"{API_BASE}/auth/signin", json=signin_data, timeout=10)
+            if signin_response.status_code == 200:
+                user_id = signin_response.json()["user"]["id"]
+                log_test("Profile Management - Get Existing User", "PASS", f"Using existing user ID: {user_id}")
+            else:
+                log_test("Profile Management - Get User", "FAIL", f"Cannot get user ID: {signin_response.text}")
+                return [False] * 5
+        else:
+            log_test("Profile Management - Create Test User", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            return [False] * 5
+    except Exception as e:
+        log_test("Profile Management - Create Test User", "FAIL", f"Exception: {str(e)}")
+        return [False] * 5
+    
+    # Test 1: GET /api/profile/{user_id} - Should return profile with stats
+    try:
+        response = requests.get(f"{API_BASE}/profile/{user_id}", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            required_fields = ["id", "email", "name", "stats"]
+            if all(field in data for field in required_fields):
+                stats = data.get("stats", {})
+                if "total_projects" in stats and "completed_projects" in stats and "total_donated" in stats:
+                    log_test("Profile Management - GET Profile", "PASS", f"Profile retrieved with stats: {stats}")
+                    results.append(True)
+                else:
+                    log_test("Profile Management - GET Profile", "FAIL", f"Missing stats fields: {stats}")
+                    results.append(False)
+            else:
+                log_test("Profile Management - GET Profile", "FAIL", f"Missing required fields: {data}")
+                results.append(False)
+        else:
+            log_test("Profile Management - GET Profile", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Profile Management - GET Profile", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 2: PUT /api/profile/{user_id} - Update profile
+    try:
+        profile_update = {
+            "name": "Updated Name",
+            "company": "Test Co",
+            "phone": "555-1234"
+        }
+        
+        response = requests.put(f"{API_BASE}/profile/{user_id}", json=profile_update, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if data.get("success"):
+                log_test("Profile Management - PUT Profile", "PASS", f"Profile updated successfully")
+                results.append(True)
+            else:
+                log_test("Profile Management - PUT Profile", "FAIL", f"Update response indicates failure: {data}")
+                results.append(False)
+        else:
+            log_test("Profile Management - PUT Profile", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Profile Management - PUT Profile", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 3: GET /api/profile/{user_id} - Verify updates persisted
+    try:
+        response = requests.get(f"{API_BASE}/profile/{user_id}", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if (data.get("name") == "Updated Name" and 
+                data.get("company") == "Test Co" and 
+                data.get("phone") == "555-1234"):
+                log_test("Profile Management - Verify Updates", "PASS", f"Profile updates persisted correctly")
+                results.append(True)
+            else:
+                log_test("Profile Management - Verify Updates", "FAIL", f"Updates not persisted: name={data.get('name')}, company={data.get('company')}, phone={data.get('phone')}")
+                results.append(False)
+        else:
+            log_test("Profile Management - Verify Updates", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Profile Management - Verify Updates", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 4: PUT /api/profile/{user_id}/password - Change password
+    try:
+        password_change = {
+            "current_password": "test123",
+            "new_password": "newpass123"
+        }
+        
+        response = requests.put(f"{API_BASE}/profile/{user_id}/password", json=password_change, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if data.get("success"):
+                log_test("Profile Management - Change Password", "PASS", f"Password changed successfully")
+                results.append(True)
+            else:
+                log_test("Profile Management - Change Password", "FAIL", f"Password change response indicates failure: {data}")
+                results.append(False)
+        else:
+            log_test("Profile Management - Change Password", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Profile Management - Change Password", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 5: POST /api/auth/signin - Verify new password works
+    try:
+        signin_data = {
+            "email": "test_profile@myplanreader.com",
+            "password": "newpass123"
+        }
+        
+        response = requests.post(f"{API_BASE}/auth/signin", json=signin_data, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if data.get("success") and data.get("user", {}).get("id") == user_id:
+                log_test("Profile Management - Verify New Password", "PASS", f"New password works for signin")
+                results.append(True)
+            else:
+                log_test("Profile Management - Verify New Password", "FAIL", f"Signin with new password failed: {data}")
+                results.append(False)
+        else:
+            log_test("Profile Management - Verify New Password", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("Profile Management - Verify New Password", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    return results
+
+def test_pdf_ocr_upload():
+    """Test PDF Upload/OCR - POST /api/upload-blueprint, POST /api/manual-takeoff"""
+    results = []
+    
+    # Test 1: POST /api/upload-blueprint - Test with mock file
+    try:
+        # Create a mock PDF file for testing
+        mock_pdf_content = b"%PDF-1.4\n1 0 obj\n<<\n/Type /Catalog\n/Pages 2 0 R\n>>\nendobj\n2 0 obj\n<<\n/Type /Pages\n/Kids [3 0 R]\n/Count 1\n>>\nendobj\n3 0 obj\n<<\n/Type /Page\n/Parent 2 0 R\n/MediaBox [0 0 612 792]\n>>\nendobj\nxref\n0 4\n0000000000 65535 f \n0000000009 00000 n \n0000000074 00000 n \n0000000120 00000 n \ntrailer\n<<\n/Size 4\n/Root 1 0 R\n>>\nstartxref\n179\n%%EOF"
+        
+        files = {
+            'file': ('test_blueprint.pdf', mock_pdf_content, 'application/pdf')
+        }
+        
+        response = requests.post(f"{API_BASE}/upload-blueprint", files=files, timeout=30)
+        if response.status_code == 200:
+            data = response.json()
+            required_fields = ["success", "project_id", "parsed_data", "takeoff"]
+            if all(field in data for field in required_fields):
+                project_id = data.get("project_id")
+                parsed_data = data.get("parsed_data", {})
+                takeoff = data.get("takeoff", {})
+                log_test("PDF OCR - Upload Blueprint", "PASS", f"PDF uploaded and parsed, project ID: {project_id}")
+                results.append(True)
+            else:
+                log_test("PDF OCR - Upload Blueprint", "FAIL", f"Missing required fields: {data}")
+                results.append(False)
+        else:
+            log_test("PDF OCR - Upload Blueprint", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("PDF OCR - Upload Blueprint", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    # Test 2: POST /api/manual-takeoff - Verify still works with new code
+    try:
+        takeoff_data = {
+            "total_sqft": 2400,
+            "wall_linear_ft": 200,
+            "num_stories": 1,
+            "foundation_type": "slab",
+            "num_doors": 8,
+            "num_windows": 14
+        }
+        
+        response = requests.post(f"{API_BASE}/manual-takeoff", json=takeoff_data, timeout=15)
+        if response.status_code == 200:
+            data = response.json()
+            required_fields = ["success", "project_id", "takeoff"]
+            if all(field in data for field in required_fields):
+                project_id = data.get("project_id")
+                takeoff = data.get("takeoff", {})
+                materials_count = len(takeoff.get("materials", []))
+                log_test("PDF OCR - Manual Takeoff", "PASS", f"Manual takeoff works, project ID: {project_id}, {materials_count} materials")
+                results.append(True)
+            else:
+                log_test("PDF OCR - Manual Takeoff", "FAIL", f"Missing required fields: {data}")
+                results.append(False)
+        else:
+            log_test("PDF OCR - Manual Takeoff", "FAIL", f"HTTP {response.status_code}: {response.text}")
+            results.append(False)
+    except Exception as e:
+        log_test("PDF OCR - Manual Takeoff", "FAIL", f"Exception: {str(e)}")
+        results.append(False)
+    
+    return results
+
 def main():
     """Run all tests"""
     print(f"{Colors.BOLD}{Colors.BLUE}MyPlanReader Backend API Test Suite{Colors.ENDC}")
