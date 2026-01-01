@@ -145,6 +145,126 @@ async def get_user(user_id: str):
     }
 
 # ============================================
+# USER PROFILE MANAGEMENT
+# ============================================
+
+class ProfileUpdate(BaseModel):
+    name: Optional[str] = None
+    company: Optional[str] = None
+    phone: Optional[str] = None
+    address: Optional[str] = None
+    city: Optional[str] = None
+    state: Optional[str] = None
+    zip_code: Optional[str] = None
+
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str
+
+@app.get("/api/profile/{user_id}")
+async def get_profile(user_id: str):
+    """Get user profile with extended information"""
+    user = users_collection.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Get profile extensions if they exist
+    profile = profiles_collection.find_one({"user_id": user_id}, {"_id": 0})
+    
+    # Count user statistics
+    project_count = projects_collection.count_documents({"user_id": user_id})
+    completed_count = projects_collection.count_documents({"user_id": user_id, "status": "complete"})
+    
+    return {
+        "id": user["id"],
+        "email": user["email"],
+        "name": user.get("name", ""),
+        "company": profile.get("company", "") if profile else "",
+        "phone": profile.get("phone", "") if profile else "",
+        "address": profile.get("address", "") if profile else "",
+        "city": profile.get("city", "") if profile else "",
+        "state": profile.get("state", "") if profile else "",
+        "zip_code": profile.get("zip_code", "") if profile else "",
+        "created_at": user.get("created_at", ""),
+        "stats": {
+            "total_projects": project_count,
+            "completed_projects": completed_count,
+            "total_donated": completed_count  # $1 per completed project
+        }
+    }
+
+@app.put("/api/profile/{user_id}")
+async def update_profile(user_id: str, profile: ProfileUpdate):
+    """Update user profile"""
+    user = users_collection.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Update name in users collection
+    if profile.name:
+        users_collection.update_one(
+            {"id": user_id},
+            {"$set": {"name": profile.name}}
+        )
+    
+    # Update or create profile extensions
+    profile_data = {
+        "user_id": user_id,
+        "company": profile.company or "",
+        "phone": profile.phone or "",
+        "address": profile.address or "",
+        "city": profile.city or "",
+        "state": profile.state or "",
+        "zip_code": profile.zip_code or "",
+        "updated_at": datetime.utcnow().isoformat()
+    }
+    
+    profiles_collection.update_one(
+        {"user_id": user_id},
+        {"$set": profile_data},
+        upsert=True
+    )
+    
+    return {"success": True, "message": "Profile updated successfully"}
+
+@app.put("/api/profile/{user_id}/password")
+async def change_password(user_id: str, passwords: PasswordChange):
+    """Change user password"""
+    user = users_collection.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Verify current password
+    if user["password"] != hash_password(passwords.current_password):
+        raise HTTPException(status_code=401, detail="Current password is incorrect")
+    
+    # Validate new password
+    if len(passwords.new_password) < 6:
+        raise HTTPException(status_code=400, detail="New password must be at least 6 characters")
+    
+    # Update password
+    users_collection.update_one(
+        {"id": user_id},
+        {"$set": {"password": hash_password(passwords.new_password)}}
+    )
+    
+    return {"success": True, "message": "Password changed successfully"}
+
+@app.delete("/api/profile/{user_id}")
+async def delete_account(user_id: str):
+    """Delete user account and all associated data"""
+    user = users_collection.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Delete all user data
+    projects_collection.delete_many({"user_id": user_id})
+    profiles_collection.delete_one({"user_id": user_id})
+    users_collection.delete_one({"id": user_id})
+    
+    return {"success": True, "message": "Account deleted successfully"}
+
+# ============================================
 # USER PROJECTS
 # ============================================
 
