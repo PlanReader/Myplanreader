@@ -65,6 +65,8 @@ materials_collection = db.materials
 payments_collection = db.payments
 users_collection = db.users
 projects_collection = db.projects
+trades_collection = db.trades
+profiles_collection = db.profiles
 
 # ============================================
 # USER AUTHENTICATION
