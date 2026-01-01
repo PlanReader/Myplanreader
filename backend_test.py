@@ -1733,6 +1733,31 @@ def main():
     pdf_ocr_results = test_pdf_ocr_upload()
     results.extend(pdf_ocr_results)
     
+    print(f"\n{Colors.BOLD}{Colors.BLUE}=== CHUNKED TRADE LIBRARY SYSTEM TESTS ==={Colors.ENDC}")
+    
+    # Test Trade Libraries List
+    results.append(test_trade_libraries_list())
+    
+    # Test Trade Libraries Dynamic Loading
+    dynamic_loading_results = test_trade_libraries_dynamic_loading()
+    results.extend(dynamic_loading_results)
+    
+    # Test Trade Libraries Specific Chunk
+    specific_chunk_results = test_trade_libraries_specific_chunk()
+    results.extend(specific_chunk_results)
+    
+    # Test Trade Libraries Materials by Trade
+    materials_by_trade_results = test_trade_libraries_materials_by_trade()
+    results.extend(materials_by_trade_results)
+    
+    # Test Trade Libraries Calculation Standards
+    calculation_standards_results = test_trade_libraries_calculation_standards()
+    results.extend(calculation_standards_results)
+    
+    # Test Trade Libraries Context Management
+    context_management_results = test_trade_libraries_context_management()
+    results.extend(context_management_results)
+    
     # Summary
     print("=" * 60)
     passed = sum(1 for r in results if r is True)
