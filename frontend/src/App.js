@@ -537,6 +537,18 @@ function App() {
           onClose={() => setShowAuthModal(false)}
         />
       )}
+
+      {/* Profile Modal */}
+      {showProfileModal && user && (
+        <ProfileModal
+          user={user}
+          onClose={() => setShowProfileModal(false)}
+          onUpdateUser={(updatedUser) => {
+            setUser(updatedUser);
+            localStorage.setItem('myplanreader_user', JSON.stringify(updatedUser));
+          }}
+        />
+      )}
     </div>
   );
 }
