@@ -1,23 +1,22 @@
 # Test Results - MyPlanReader™
 
 ## Application Overview
-Construction takeoff app using AIA MasterFormat divisions. Users upload PDF blueprints, select trades with dynamic pricing, pay via Stripe, and receive supplier-ready material lists with whole-unit quantities.
+Construction takeoff app using AIA MasterFormat divisions with comprehensive legal disclaimers.
 
 ## Current Test Focus
-1. Add Trade persistence - custom trades saved to database
-2. PDF OCR integration - blueprint parsing on upload
-3. User Profile management - profile CRUD operations
+1. Legal Terms page at /app/frontend/src/pages/LegalTerms.js
+2. Mandatory disclaimer checkbox before payment
+3. Public disclaimer on landing page
+4. Free feature hover tooltip
+5. Global footer with legal links
 
-## New Features Added
-- POST /api/trades - Add custom trade (persists to MongoDB)
-- DELETE /api/trades/{name} - Delete custom trade
-- GET /api/profile/{user_id} - Get user profile with stats
-- PUT /api/profile/{user_id} - Update profile
-- PUT /api/profile/{user_id}/password - Change password
-- POST /api/upload-blueprint - PDF OCR parsing
-
-## Incorporate User Feedback
-- The donation ($1 to Tunnel to Towers) comes from MyPlanReader's proceeds, NOT an extra charge to users
+## Legal Disclaimer Requirements Implemented
+- Persistent footer with "Use of free or paid features constitutes agreement to our Full Legal Terms"
+- Free feature tooltip: "Estimation tool for guidance only..."
+- Legal Terms page with sections: Estimation Accuracy, Limitation of Liability, 40-Year Heritage, User Responsibility
+- "I Accept and Understand These Terms" button sets legalAccepted flag
+- Mandatory checkbox: "I agree to the Disclaimer and Terms of Service"
+- Public disclaimer visible to all visitors
 
 backend:
   - task: "Health Check API"
