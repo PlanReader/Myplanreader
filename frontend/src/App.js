@@ -189,6 +189,7 @@ function App() {
   const [currentProject, setCurrentProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeView, setActiveView] = useState('upload');
+  const [showProfileModal, setShowProfileModal] = useState(false);
 
   // Reset activity timer
   const resetActivityTimer = useCallback(() => {
