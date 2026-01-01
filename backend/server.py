@@ -636,16 +636,86 @@ async def get_categories():
     categories = tasks_collection.distinct("category")
     return {"categories": categories if categories else ["General"]}
 
+# ============================================
+# TRADES MANAGEMENT
+# ============================================
+
+class TradeCreate(BaseModel):
+    name: str
+    icon: Optional[str] = "🔧"
+    color: Optional[str] = "text-gray-700 bg-gray-50"
+
 @app.get("/api/trades")
 async def get_trades():
-    """Get all unique trades"""
-    trades = tasks_collection.distinct("trade")
-    # Filter out None values and return default trades if empty
-    trades = [t for t in trades if t]
-    default_trades = ["Drywall", "HVAC", "Painting", "Electrical", "Plumbing", "General"]
-    all_trades = list(set(default_trades + trades))
-    all_trades.sort()
-    return {"trades": all_trades}
+    """Get all trades (default + custom)"""
+    # Default trades that always exist
+    default_trades = [
+        {"name": "Drywall", "icon": "🧱", "color": "text-amber-700 bg-amber-50", "is_default": True},
+        {"name": "Painting", "icon": "🎨", "color": "text-pink-700 bg-pink-50", "is_default": True},
+        {"name": "Stucco", "icon": "🏗️", "color": "text-stone-700 bg-stone-50", "is_default": True},
+        {"name": "Exterior Paint", "icon": "🏠", "color": "text-teal-700 bg-teal-50", "is_default": True},
+        {"name": "HVAC", "icon": "❄️", "color": "text-cyan-700 bg-cyan-50", "is_default": True},
+        {"name": "Electrical", "icon": "⚡", "color": "text-yellow-700 bg-yellow-50", "is_default": True},
+        {"name": "Plumbing", "icon": "🔧", "color": "text-blue-700 bg-blue-50", "is_default": True},
+        {"name": "General", "icon": "🔨", "color": "text-gray-700 bg-gray-50", "is_default": True},
+    ]
+    
+    # Get custom trades from database
+    custom_trades = list(trades_collection.find({}, {"_id": 0}))
+    
+    # Combine and return
+    all_trades = default_trades + [{"is_default": False, **t} for t in custom_trades]
+    
+    # Return just the names for simple use cases
+    trade_names = list(set([t["name"] for t in all_trades]))
+    trade_names.sort()
+    
+    return {
+        "trades": trade_names,
+        "trades_detail": all_trades
+    }
+
+@app.post("/api/trades")
+async def create_trade(trade: TradeCreate):
+    """Add a new custom trade"""
+    # Check if trade already exists
+    existing = trades_collection.find_one({"name": trade.name})
+    if existing:
+        raise HTTPException(status_code=400, detail=f"Trade '{trade.name}' already exists")
+    
+    # Check against default trades
+    default_names = ["Drywall", "Painting", "Stucco", "Exterior Paint", "HVAC", "Electrical", "Plumbing", "General"]
+    if trade.name in default_names:
+        raise HTTPException(status_code=400, detail=f"Trade '{trade.name}' is a default trade")
+    
+    trade_data = {
+        "id": str(uuid.uuid4()),
+        "name": trade.name,
+        "icon": trade.icon,
+        "color": trade.color,
+        "created_at": datetime.utcnow().isoformat()
+    }
+    
+    trades_collection.insert_one(trade_data)
+    
+    return {
+        "success": True,
+        "trade": {k: v for k, v in trade_data.items() if k != "_id"}
+    }
+
+@app.delete("/api/trades/{trade_name}")
+async def delete_trade(trade_name: str):
+    """Delete a custom trade"""
+    # Cannot delete default trades
+    default_names = ["Drywall", "Painting", "Stucco", "Exterior Paint", "HVAC", "Electrical", "Plumbing", "General"]
+    if trade_name in default_names:
+        raise HTTPException(status_code=400, detail="Cannot delete default trades")
+    
+    result = trades_collection.delete_one({"name": trade_name})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail=f"Trade '{trade_name}' not found")
+    
+    return {"success": True, "message": f"Trade '{trade_name}' deleted"}
 
 # ============================================
 # MATERIAL CALCULATION & SHOPPING LIST APIs
