@@ -443,9 +443,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Trade Persistence API"
-    - "User Profile Management API" 
-    - "PDF OCR Upload API"
+    - "Add Custom Trade Feature"
+    - "User Profile Modal Feature" 
+    - "PDF Upload with OCR Feature"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
