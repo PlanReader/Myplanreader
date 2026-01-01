@@ -1321,6 +1321,15 @@ function UploadPortal({ user, onProcessed, onRequireAuth, legalAccepted, onViewL
           <p className="text-gray-600 text-lg">
             Upload your plans and get instant, whole-unit material quantities
           </p>
+          {/* Free Feature Disclaimer */}
+          <div className="mt-3">
+            <FreeFeatureTooltip>
+              <span className="inline-flex items-center gap-1 text-xs text-gray-500 cursor-help px-3 py-1 bg-gray-100 rounded-full">
+                <Info className="w-3 h-3" />
+                Estimation Tool - Hover for Disclaimer
+              </span>
+            </FreeFeatureTooltip>
+          </div>
         </div>
 
         {/* Processing Overlay */}
