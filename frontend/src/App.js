@@ -153,6 +153,93 @@ function SecurityBadge() {
   );
 }
 
+// Free Feature Disclaimer Tooltip Component
+function FreeFeatureTooltip({ children }) {
+  const [showTooltip, setShowTooltip] = useState(false);
+  
+  return (
+    <div 
+      className="relative inline-block"
+      onMouseEnter={() => setShowTooltip(true)}
+      onMouseLeave={() => setShowTooltip(false)}
+    >
+      {children}
+      {showTooltip && (
+        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-72 p-3 bg-gray-900 text-white text-xs rounded-lg shadow-lg z-50">
+          <div className="flex items-start gap-2">
+            <Info className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-amber-300 mb-1">Estimation Tool Disclaimer</p>
+              <p>Estimation tool for guidance only. USA Construction Inc. is not responsible for any discrepancies, real or imagined.</p>
+              <p className="mt-1 text-gray-400 italic">Serving America since 1986</p>
+            </div>
+          </div>
+          <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-full">
+            <div className="border-8 border-transparent border-t-gray-900"></div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Public Landing Page Disclaimer Component
+function PublicDisclaimer({ onViewTerms }) {
+  return (
+    <div className="bg-gray-100 border-t border-gray-300 py-6 px-4">
+      <div className="max-w-4xl mx-auto">
+        <div className="flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+          <div>
+            <h4 className="font-semibold text-gray-800 mb-2">Disclaimer</h4>
+            <p className="text-sm text-gray-700 leading-relaxed">
+              MyPlanReader™ is an estimation tool. While we strive for accuracy based on 40 years of experience 
+              (<span className="font-medium">Serving America since 1986</span>), we can make mistakes. USA Construction Inc. 
+              is not responsible for any discrepancies, real or imagined. Users are solely responsible for verifying all final counts.
+            </p>
+            <p className="text-sm text-gray-600 mt-2">
+              By using this tool, you agree to our{' '}
+              <button 
+                onClick={onViewTerms}
+                className="text-blue-600 hover:text-blue-800 underline font-medium inline-flex items-center gap-1"
+              >
+                Full Legal Terms & Conditions
+                <ExternalLink className="w-3 h-3" />
+              </button>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Global Footer Component with Legal Link
+function GlobalFooter({ onViewTerms }) {
+  return (
+    <footer className="bg-white border-t border-gray-200 py-4 px-4">
+      <div className="max-w-4xl mx-auto text-center">
+        <p className="text-sm text-gray-600">
+          © 2025 MyPlanReader™ | A USA Construction Inc. Product | Proudly Serving America for 40 Years
+        </p>
+        <p className="text-xs text-gray-500 mt-2">
+          Use of free or paid features constitutes agreement to our{' '}
+          <button 
+            onClick={onViewTerms}
+            className="text-blue-600 hover:text-blue-800 underline"
+          >
+            Full Legal Terms
+          </button>
+          .
+        </p>
+        <p className="text-xs text-gray-400 mt-1 italic">
+          Serving America since 1986
+        </p>
+      </div>
+    </footer>
+  );
+}
+
 // Donation Impact Component
 function DonationImpact() {
   return (
