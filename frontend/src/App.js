@@ -35,8 +35,12 @@ import {
   Heart,
   Flag,
   Award,
-  Timer
+  Timer,
+  Scale,
+  Info,
+  ExternalLink
 } from 'lucide-react';
+import LegalTerms from './pages/LegalTerms';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
