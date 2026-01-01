@@ -162,7 +162,7 @@ def test_specific_chunks():
         },
         {
             "chunk_name": "division_09_drywall",
-            "expected_data": "drywall_sheets",
+            "expected_data": "materials",
             "description": "Drywall chunk with materials"
         }
     ]
