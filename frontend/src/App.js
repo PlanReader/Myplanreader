@@ -1075,7 +1075,7 @@ function ProfileModal({ user, onClose, onUpdateUser }) {
 }
 
 // Upload Portal Component
-function UploadPortal({ user, onProcessed, onRequireAuth }) {
+function UploadPortal({ user, onProcessed, onRequireAuth, legalAccepted, onViewLegal }) {
   const [isDragging, setIsDragging] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [pageCount, setPageCount] = useState(10);
@@ -1091,6 +1091,7 @@ function UploadPortal({ user, onProcessed, onRequireAuth }) {
   const [newTradeName, setNewTradeName] = useState('');
   const [addingTrade, setAddingTrade] = useState(false);
   const [pdfData, setPdfData] = useState(null);
+  const [disclaimerAgreed, setDisclaimerAgreed] = useState(false);
 
   const BASE_PRICE = 25;
   const ADDON_PRICE = 10;
@@ -1108,6 +1109,9 @@ function UploadPortal({ user, onProcessed, onRequireAuth }) {
   ];
 
   const totalPrice = BASE_PRICE + addOns.filter(a => selectedTrades.includes(a.id)).length * ADDON_PRICE;
+
+  // Check if payment can proceed (legal accepted AND disclaimer agreed)
+  const canProceedToPayment = (legalAccepted || disclaimerAgreed) && disclaimerAgreed;
 
   // Fetch custom trades on mount
   useEffect(() => {
