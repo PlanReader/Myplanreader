@@ -14,7 +14,7 @@ import hashlib
 from pymongo import MongoClient
 from dotenv import load_dotenv
 
-# Import AIA divisions and Simpson catalog
+# Import AIA divisions and Simpson catalog (legacy support)
 from aia_divisions import (
     AIA_DIVISIONS, LUMBER_SIZES, FASTENERS, CONCRETE_ANCHORS,
     MASONRY_MATERIALS, THERMAL_MOISTURE_MATERIALS, OPENINGS_MATERIALS, FINISHES_MATERIALS
@@ -24,6 +24,9 @@ from simpson_catalog import (
     get_all_simpson_products, get_simpson_by_model, get_mitek_by_model
 )
 from pdf_parser import BlueprintParser, MaterialCalculator
+
+# Import new chunked trade library loader
+from trade_libraries import TradeLibraryLoader, get_loader
 
 # Load environment variables
 load_dotenv()
