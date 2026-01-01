@@ -190,21 +190,18 @@ function PublicDisclaimer({ onViewTerms }) {
         <div className="flex items-start gap-3">
           <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h4 className="font-semibold text-gray-800 mb-2">Disclaimer</h4>
-            <p className="text-sm text-gray-700 leading-relaxed">
-              MyPlanReader™ is an estimation tool. While we strive for accuracy based on 40 years of experience 
-              (<span className="font-medium">Serving America since 1986</span>), we can make mistakes. USA Construction Inc. 
-              is not responsible for any discrepancies, real or imagined. Users are solely responsible for verifying all final counts.
-            </p>
-            <p className="text-sm text-gray-600 mt-2">
-              By using this tool, you agree to our{' '}
+            <p className="text-sm text-gray-800 leading-relaxed">
+              <strong>Myplanreader is AI and can make mistakes.</strong>{' '}
               <button 
                 onClick={onViewTerms}
-                className="text-blue-600 hover:text-blue-800 underline font-medium inline-flex items-center gap-1"
+                className="text-blue-600 hover:text-blue-800 underline font-semibold inline-flex items-center gap-1"
               >
-                Full Legal Terms & Conditions
+                Accept Terms & Conditions
                 <ExternalLink className="w-3 h-3" />
               </button>
+            </p>
+            <p className="text-xs text-gray-500 mt-2 italic">
+              Serving America since 1986
             </p>
           </div>
         </div>
