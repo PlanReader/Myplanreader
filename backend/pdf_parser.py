@@ -644,9 +644,6 @@ class MaterialCalculator:
         materials = []
         order_line = 1
         
-        # Wall framing calculations
-        wall_sqft = data.wall_linear_ft * 8  # 8' walls
-        
         # 2x4 Studs (16" OC = 0.75 studs per linear ft + 10% waste)
         stud_count = math.ceil(data.wall_linear_ft * 0.75 * 1.1)
         materials.append({
