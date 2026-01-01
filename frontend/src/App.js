@@ -613,7 +613,7 @@ function App() {
           </div>
         )}
 
-        {/* Footer */}
+        {/* Sidebar Footer with Legal Link */}
         <div className="mt-auto pt-6 border-t border-gray-200">
           <div className="text-center">
             <p className="text-xs text-gray-500 leading-relaxed">
@@ -621,28 +621,45 @@ function App() {
               A USA Construction Inc. Product<br />
               <span className="font-medium">Proudly Serving America for 40 Years</span>
             </p>
+            <button
+              onClick={() => setShowLegalTerms(true)}
+              className="text-xs text-blue-600 hover:text-blue-800 underline mt-2 block mx-auto"
+            >
+              Full Legal Terms
+            </button>
           </div>
         </div>
       </aside>
 
-      {/* Main Content */}
-      <main className="ml-60 pt-14 min-h-screen bg-gray-50" data-testid="main-content">
-        {activeView === 'upload' ? (
-          <UploadPortal 
-            user={user} 
-            onProcessed={handleProjectProcessed} 
-            onRequireAuth={() => setShowAuthModal(true)}
-          />
-        ) : activeView === 'shopping' ? (
-          <ShoppingListView projects={projects} currentProject={currentProject} />
-        ) : activeView === 'projects' ? (
-          <ProjectsView 
-            projects={projects} 
-            onSelectProject={(p) => { setCurrentProject(p); setActiveView('shopping'); }}
-            onRefresh={fetchProjects}
-          />
-        ) : null}
-      </main>
+      {/* Main Content Area */}
+      <div className="ml-60 pt-14 flex-1 flex flex-col">
+        {/* Main Content */}
+        <main className="flex-1 bg-gray-50" data-testid="main-content">
+          {activeView === 'upload' ? (
+            <UploadPortal 
+              user={user} 
+              onProcessed={handleProjectProcessed} 
+              onRequireAuth={() => setShowAuthModal(true)}
+              legalAccepted={legalAccepted}
+              onViewLegal={() => setShowLegalTerms(true)}
+            />
+          ) : activeView === 'shopping' ? (
+            <ShoppingListView projects={projects} currentProject={currentProject} />
+          ) : activeView === 'projects' ? (
+            <ProjectsView 
+              projects={projects} 
+              onSelectProject={(p) => { setCurrentProject(p); setActiveView('shopping'); }}
+              onRefresh={fetchProjects}
+            />
+          ) : null}
+        </main>
+
+        {/* Public Disclaimer - Visible on all pages */}
+        <PublicDisclaimer onViewTerms={() => setShowLegalTerms(true)} />
+
+        {/* Global Footer */}
+        <GlobalFooter onViewTerms={() => setShowLegalTerms(true)} />
+      </div>
 
       {/* Auth Modal */}
       {showAuthModal && (
